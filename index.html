@@ -282,6 +282,11 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 .ur{display:inline-flex;align-items:center;gap:2px;margin:2px 6px 2px 0;padding:0 2px 0 10px;border:1px solid var(--line);border-radius:16px;color:var(--ink)}
 .ur button{width:32px;height:32px;font-size:18px;color:var(--ox);text-decoration:none!important}
 
+.rl ul{list-style:none;margin:2px 0 8px;padding:0}
+.rl li{padding:3px 0;line-height:1.45}
+.rl li button{color:var(--ink)}
+.rl li span{font-style:italic}
+
 /* quick links */
 .qnav{position:sticky;top:calc(57px + env(safe-area-inset-top));z-index:9;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*max(18px,env(safe-area-inset-left))) 0;padding:8px max(18px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .qnav::-webkit-scrollbar{display:none}
@@ -455,6 +460,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 
 <script>
 {
+const APP_VERSION='2026-12-18 19:42';
 const W='https://en.wikipedia.org';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -477,8 +483,8 @@ const STARTERS=['Science','History','Geography','Arts','Technology'];
 const THRESH=10;
 const nVotes=()=>Object.keys(S.votes).length;
 S.rlog=load('rlog',[]);
-function logRead(t){const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(S.rlog.some(r=>r.d===k&&r.t===t))return;S.rlog.push({t,d:k,at:Date.now()});if(S.rlog.length>20000)S.rlog.splice(0,S.rlog.length-20000);save('rlog',S.rlog)}
-function markRead(t){logRead(t);if(readSet.has(t))return;readSet.add(t);S.read.push(t);if(S.read.length>5000)S.read.splice(0,S.read.length-5000);save('read',S.read)}
+function logRead(t,desc){const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(S.rlog.some(r=>r.d===k&&r.t===t))return;S.rlog.push({t,d:k,at:Date.now(),desc:desc||undefined});if(S.rlog.length>20000)S.rlog.splice(0,S.rlog.length-20000);save('rlog',S.rlog)}
+function markRead(t,desc){logRead(t,desc);if(readSet.has(t))return;readSet.add(t);S.read.push(t);if(S.read.length>5000)S.read.splice(0,S.read.length-5000);save('read',S.read)}
 
 /* ---------- theme ---------- */
 const root=document.documentElement;
@@ -937,7 +943,7 @@ function ledger(){
     ${whims.length?whims.map(w=>`<div class="hole">${esc(w.text)}<small>${day(w.at)}</small></div>`).join(''):'<p class="empty">Nothing noted yet. Tell the For you page what’s on your mind.</p>'}
     <h3>Every vote</h3>
     ${vs.length?vs.map(v=>`<button class="vr" data-open="${esc(v.title)}">${v.thumb?`<img src="${esc(v.thumb)}" alt="" loading="lazy">`:`<div class="noimg">${esc(v.title[0])}</div>`}<span>${esc(v.title)}<small>${day(v.ts)}</small></span>${mk(v.v)}</button>`).join(''):'<p class="empty">No votes yet.</p>'}
-    <button class="danger" id="erase">Erase all reading history</button><p class="empty">Your commonplace and journal are kept.</p>`;
+    <button class="danger" id="erase">Erase all reading history</button><p class="empty">Your commonplace and journal are kept.</p><p class="empty">App version ${APP_VERSION}</p>`;
   eraseArmed=false;
 }
 $('#statsBtn').onclick=()=>{ledger();sdl.showModal();$('#ledger').scrollTop=0};
@@ -1079,7 +1085,7 @@ function measure(rd){
   const y=rd===or?ov.scrollTop:scrollY;rd._seen=Math.max(rd._seen||0,y);
   return {r,short:r.height<=innerHeight*1.3,scrolled:rd._seen};
 }
-function countRead(rd){if(!rd?._art||rd._counted)return;rd._counted=true;markRead(rd._art.title);trackDepth()}
+function countRead(rd){if(!rd?._art||rd._counted)return;rd._counted=true;markRead(rd._art.title,rd._art.desc);trackDepth()}
 setInterval(()=>{
   const rd=activeReader();if(!rd?._art||rd._counted||document.visibilityState!=='visible')return;
   rd._secs++;const m=measure(rd);if(!m)return;
@@ -1309,7 +1315,7 @@ function dayHTML(x){
   const list=(a,n=6)=>a.slice(0,n).map(t=>`<button type="button" data-open="${esc(t)}">${esc(t)}</button>`).join(', ')+(a.length>n?` and ${a.length-n} more`:'');
   const uniq=[...new Set(x.read)];
   const auto=[
-    uniq.length&&`<p class="rl"><b>Read</b> ${list(uniq)} <button type="button" class="tidy" data-tidy="${x.k}">Edit</button></p>`,
+    uniq.length&&`<div class="rl"><p><b>Read</b> <button type="button" class="tidy" data-tidy="${x.k}">Edit</button></p><ul>${uniq.map(t=>{const d=descOf(t);return `<li><button type="button" data-open="${esc(t)}">${esc(t)}</button>${d?`<span> · ${esc(d)}</span>`:''}</li>`}).join('')}</ul></div>`,
     x.holes.length&&`<p><b>Rabbit hole${x.holes.length>1?'s':''}</b> ${x.holes.slice(0,3).map(h=>h.path.map(esc).join(' → ')).join('; ')}</p>`,
     x.whims.length&&`<p><b>Curious about</b> ${x.whims.map(w=>esc(w.text)).join(' · ')}</p>`,
     x.kept.length&&`<p><b>Kept</b> ${x.kept.slice(0,3).map(e=>'“'+esc(e.text.length>140?e.text.slice(0,140)+'…':e.text)+'”').join(' ')}</p>`,
@@ -1336,10 +1342,24 @@ function renderJournal(){
   $('#jstat').textContent=nn?`${nn} note${nn>1?'s':''} across ${nd} day${nd>1?'s':''}, kept in this browser only.`:'';
 }
 // remove pages logged by mistake from a day's "Read" list (and from your history, if that was the only time)
+const descOf=t=>S.rlog.find(r=>r.t===t&&r.desc)?.desc||'';
+// fill in descriptions for pages logged before they were saved (once per title)
+let descBusy=false;
+async function fillDescs(){
+  if(descBusy)return;const need=[...new Set(S.rlog.filter(r=>r.desc===undefined).map(r=>r.t))].slice(-50);if(!need.length)return;
+  descBusy=true;
+  try{
+    const j=await api({prop:'description',titles:need.join('|'),redirects:1});
+    const back={};for(const n of [...(j.query?.normalized||[]),...(j.query?.redirects||[])])back[n.to]=back[n.from]||n.from;
+    const got={};for(const pg of j.query?.pages||[])got[back[pg.title]||pg.title]=pg.description||'';
+    S.rlog.forEach(r=>{if(r.desc===undefined&&need.includes(r.t))r.desc=got[r.t]??''});save('rlog',S.rlog);
+    if(!$('#tab-journal').hidden&&!$('#nbJournal').hidden&&!document.querySelector('.ur'))renderJournal();
+  }catch{}finally{descBusy=false}
+}
 function tidyDay(k){
   const p=document.querySelector(`#d-${k} .rl`);if(!p)return;
   const ts=[...new Set(S.rlog.filter(r=>r.d===k).map(r=>r.t))];
-  p.innerHTML='<b>Read</b> '+ts.map(t=>`<span class="ur">${esc(t)} <button type="button" data-day="${k}" data-unread="${esc(t)}" aria-label="Remove ${esc(t)}">×</button></span>`).join(' ')+' <button type="button" class="tidy" data-done>Done</button>';
+  p.innerHTML='<p><b>Read</b></p>'+ts.map(t=>`<span class="ur">${esc(t)} <button type="button" data-day="${k}" data-unread="${esc(t)}" aria-label="Remove ${esc(t)}">×</button></span>`).join(' ')+' <button type="button" class="tidy" data-done>Done</button>';
   p.querySelector('[data-done]').onclick=()=>renderJournal();
 }
 function unread(k,t){
@@ -1396,7 +1416,7 @@ $('#jrestoreFile').onchange=async e=>{
   }catch{$('#jrestoreMsg').textContent='That file isn’t a backup from this app.'}
 };
 function renderBackupNote(){const t=load('lastBackup',0);$('#jbnote').textContent=t?`Last backup: ${day(t)}.`:'No backup yet. Everything lives in this browser until you make one.'}
-function openJournal(){if(!$('#jdate').value)$('#jdate').value=dk(Date.now());renderJournal();renderBackupNote()}
+function openJournal(){if(!$('#jdate').value)$('#jdate').value=dk(Date.now());renderJournal();renderBackupNote();fillDescs()}
 addEventListener('error',e=>{
   const im=e.target;if(im?.tagName!=='IMG')return;
   if(im.dataset.fb){const f=im.dataset.fb;delete im.dataset.fb;im.src=f;return}
@@ -1421,7 +1441,11 @@ function closeAllForView(){document.querySelectorAll('dialog[open]').forEach(d=>
 renderChips();updateNote();
 setTab(load('tab','surprise'));
 surprise();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})}).catch(()=>{});
+}
 }
 </script>
 </body>
