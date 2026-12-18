@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14100d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Sarah's Encyclopedia</title>
+<meta name="claude:search" content="A personal Wikipedia reader and learning journal styled like a candlelit dark-academia library. Read random articles, vote, scroll a For You feed shaped by votes and daily curiosities, save cited lines to a commonplace book, and keep a dated diary of what caught your interest.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Encyclopedia">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14100d;--bg2:#1e1813;--card:#1a2921;--card2:#21342a;--ink:#ecdfc6;--mut:#a99a80;--brass:#c9a65c;--ox:#9b3f37;--line:rgba(201,166,92,.32);--shade:0 12px 32px rgba(0,0,0,.5);--glow:rgba(201,140,60,.16);--imgf:sepia(.18) saturate(.9) brightness(.92);--tabh:64px;color-scheme:dark}
+:root[data-theme=light]{--bg:#ebe0c8;--bg2:#e2d4b6;--card:#f4ecda;--card2:#ece1c8;--ink:#2a1f17;--mut:#6b5a45;--brass:#85641f;--ox:#8f2f28;--line:rgba(110,78,28,.32);--shade:0 8px 22px rgba(70,45,15,.16);--glow:rgba(255,236,190,.7);--imgf:none;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% -10%,var(--glow),transparent 60%) fixed,var(--bg);color:var(--ink);font:18px/1.7 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip}
+body.lock{overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+h1,h2,h3{font-family:"Cormorant Garamond",Garamond,Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+a{color:var(--brass)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--brass)}
+.ib:hover{background:var(--bg2)}
+
+/* header */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{flex:1;text-align:center;white-space:nowrap;font-size:clamp(19px,5.3vw,28px);font-style:italic;font-weight:500;letter-spacing:.01em}
+.brand b{font-style:normal;font-weight:600}
+.r{display:flex}
+
+main{max-width:720px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left)) calc(var(--tabh) + 110px + env(safe-area-inset-bottom))}
+
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:1fr 1fr;height:calc(var(--tabh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg2);border-top:1px solid var(--line)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:600;color:var(--mut)}
+.tabs button[aria-selected=true]{color:var(--brass)}
+.tabs button[aria-selected=true] span{border-bottom:1px solid var(--brass)}
+
+/* vote bar */
+.vbar{position:fixed;left:0;right:0;z-index:11;display:flex;justify-content:center;gap:12px;padding:10px 16px;bottom:calc(var(--tabh) + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+.vbar button{height:50px;border:1px solid var(--line);background:var(--bg2);border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--shade)}
+.vbar .v{width:50px;color:var(--mut)}
+.vbar .mid{padding:0 22px;font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600;color:var(--ink);min-width:0}
+.vbar .v[aria-pressed=true].up{background:var(--brass);color:var(--bg);border-color:var(--brass)}
+.vbar .v[aria-pressed=true].dn{background:var(--ox);color:#f3e6d0;border-color:var(--ox)}
+.vbar .v[aria-pressed=true] svg{fill:currentColor}
+
+/* reader */
+.wait,.err{text-align:center;color:var(--mut);font-style:italic;padding:22vh 0}
+.err button{display:block;margin:16px auto 0;padding:10px 20px;border:1px solid var(--line);border-radius:22px;color:var(--brass);font-style:normal}
+.hero{margin:22px 0 0;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);padding:10px}
+.hero img{max-height:44vh;max-width:100%;object-fit:contain;filter:var(--imgf)}
+.ttl{font-size:clamp(36px,9vw,52px);margin:26px 0 6px}
+.dsc{margin:0;color:var(--mut);font-style:italic}
+.orn{display:flex;align-items:center;gap:12px;color:var(--brass);margin:18px 0 22px}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:var(--line)}
+.body{hyphens:auto}
+.body p{margin:0 0 1em}
+.rd .body>section:first-child>p:first-of-type::first-letter{float:left;font-family:"Cormorant Garamond",serif;font-size:3.7em;line-height:.82;padding:6px 8px 0 0;color:var(--brass)}
+.body h2{font-size:30px;margin:1.6em 0 .5em;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.body h3,.body h4{font-size:23px;margin:1.3em 0 .4em}
+.body a{text-decoration:none;border-bottom:1px dotted var(--brass)}
+.body a[data-wt]{color:var(--ink);border-bottom:1px solid var(--line)}
+.body a[data-wt]:hover{color:var(--brass);border-color:var(--brass)}
+.body img{max-width:100%;height:auto;filter:var(--imgf)}
+.body figure,.body .thumb{margin:1.4em 0;text-align:center}
+.body figcaption,.body .thumbcaption{font-size:15px;color:var(--mut);font-style:italic;line-height:1.45;margin-top:6px}
+.body table{display:block;overflow-x:auto;max-width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1em 0}
+.body td,.body th{border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:top;text-align:left}
+.body ul,.body ol{padding-left:1.3em}
+.body blockquote{margin:1em 0;padding-left:16px;border-left:1px solid var(--brass);font-style:italic}
+.body .hatnote,.body .dablink{font-size:15px;font-style:italic;color:var(--mut)}
+.body details{margin:1.2em 0;border:1px solid var(--line);background:var(--bg2);padding:0 12px}
+.body summary{cursor:pointer;padding:10px 0;font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:600;color:var(--brass)}
+:root:not([data-theme=light]) .body img[src*="/math/"],:root:not([data-theme=light]) .body .mwe-math-fallback-image-inline,:root:not([data-theme=light]) .body .mwe-math-fallback-image-display{filter:invert(.88)}
+.after{margin-top:40px}
+.pull{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:18px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shade)}
+.pull h3{font-size:24px}
+.pull p{margin:2px 0 0;font-size:15px;color:var(--mut);font-style:italic}
+.pull svg{color:var(--brass);width:28px;height:28px}
+.after h4{font-family:"Cormorant Garamond",serif;font-size:24px;margin:34px 0 10px;font-weight:600}
+.rel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.mini{flex:0 0 min(70%,220px);scroll-snap-align:start;text-align:left;background:var(--card);border:1px solid var(--line)}
+.mini img,.mini .noimg{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;filter:var(--imgf)}
+.mini b{display:block;padding:8px 10px 10px;font-family:"Cormorant Garamond",serif;font-size:19px;line-height:1.15}
+.wiki{display:inline-block;margin-top:26px;font-size:15px;font-style:italic}
+
+/* feed */
+.fyhead{padding:28px 0 6px}
+.fyhead h2{font-size:clamp(34px,8vw,46px)}
+.note{color:var(--mut);font-style:italic;font-size:16px;margin:6px 0 0}
+.whim{margin:22px 0 10px;padding:20px;background:var(--card);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-7px;box-shadow:var(--shade)}
+.whim label{display:block;font-family:"Cormorant Garamond",serif;font-size:24px;font-style:italic;font-weight:600;margin-bottom:10px}
+.whim textarea{display:block;width:100%;min-height:68px;resize:vertical;font-size:17px;font-style:italic;line-height:1.5;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:2px}
+.whim textarea::placeholder{color:var(--mut)}
+.wrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.go{height:44px;padding:0 20px;background:var(--brass);color:var(--bg);border-radius:22px;font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--brass);border-radius:20px;font-size:16px;color:var(--ink)}
+.chip>button{padding:6px 4px 6px 14px;min-height:36px}
+.chip>button.x{padding:6px 12px 6px 6px;color:var(--mut)}
+.chip.pin{background:color-mix(in srgb,var(--brass) 22%,transparent)}
+.chip svg{width:14px;height:14px}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0;font-style:italic}
+.feed{display:grid;gap:22px;margin-top:22px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);box-shadow:var(--shade);cursor:pointer;touch-action:pan-y;transition:transform .25s,opacity .25s;user-select:none;-webkit-user-select:none}
+.card.drag{transition:none}
+.card img,.card .noimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;filter:var(--imgf);pointer-events:none}
+.noimg{display:grid!important;place-items:center;background:linear-gradient(135deg,var(--card2),var(--bg2));font-family:"Cormorant Garamond",serif;font-size:64px;font-style:italic;color:var(--brass)}
+.cb{padding:16px 18px 20px}
+.why{margin:0 0 6px;font-size:14px;font-style:italic;color:var(--brass);line-height:1.35;overflow-wrap:anywhere}
+.card h3{font-size:28px}
+.ex{margin:8px 0 0;font-size:16.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut)}
+.card::after{content:attr(data-lean-label);position:absolute;top:16px;padding:6px 14px;border-radius:20px;font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:600;opacity:var(--lean,0)}
+.card[data-lean=up]::after{left:16px;background:var(--brass);color:var(--bg)}
+.card[data-lean=down]::after{right:16px;background:var(--ox);color:#f3e6d0}
+.card.gone{opacity:0}.card.gone.r{transform:translateX(120%) rotate(8deg)}.card.gone.l{transform:translateX(-120%) rotate(-8deg)}
+.card .mk{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
+.mk.up{background:var(--brass);color:var(--bg)}.mk.dn{background:var(--ox);color:#f3e6d0}
+.mk svg{width:18px;height:18px;fill:currentColor}
+.bf .pair{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
+.bf .pair img,.bf .pair .noimg{aspect-ratio:4/3}
+.amp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--brass);color:var(--brass);font-family:"Cormorant Garamond",serif;font-size:32px;font-style:italic}
+.bf h3 i{color:var(--brass);font-weight:500}
+.bf .ex{-webkit-line-clamp:6;font-style:italic;color:var(--ink)}
+.src{margin:8px 0 0;font-size:14px;color:var(--mut)}
+#sentinel{text-align:center;color:var(--mut);font-style:italic;padding:30px 0}
+
+/* overlay */
+.overlay{position:fixed;inset:0;z-index:30;background:radial-gradient(120% 60% at 50% -10%,var(--glow),transparent 60%),var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.overlay[hidden]{display:none}
+.otop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.trail{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;white-space:nowrap;font-size:15px;font-style:italic;mask-image:linear-gradient(90deg,transparent,#000 18px,#000)}
+.trail::-webkit-scrollbar{display:none}
+.trail button{flex:none;padding:10px 4px;color:var(--mut);max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.trail button:last-child{color:var(--ink);font-style:normal}
+.trail i{flex:none;color:var(--brass);font-style:normal}
+.overlay main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.overlay .vbar{bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+
+/* dialogs */
+dialog{width:100%;max-width:720px;height:100%;max-height:100%;margin:0 auto;padding:0;border:0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dtop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dtop h2{flex:1;font-size:28px}
+.dbody{padding:4px 18px 60px}
+#q{width:100%;height:48px;font-size:18px;padding:0 14px;background:var(--bg2);border:1px solid var(--line);border-radius:24px;margin:16px 0 6px;font-style:italic}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.figs div{background:var(--card);border:1px solid var(--line);padding:14px 12px;text-align:center}
+.figs b{display:block;font-family:"Cormorant Garamond",serif;font-size:40px;line-height:1;color:var(--brass)}
+.figs span{font-size:15px;color:var(--mut)}
+.led h3{font-size:26px;margin:30px 0 10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:10px 0;font-size:16px}
+.bar i{grid-column:1/-1;height:6px;background:var(--bg2)}
+.bar i span{display:block;height:100%;background:var(--brass)}
+.hole{padding:10px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.5}
+.hole button{color:var(--ink);border-bottom:1px solid var(--line);text-align:left}
+.hole i{color:var(--brass);font-style:normal;padding:0 4px}
+.hole small,.vr small{display:block;color:var(--mut);font-style:italic;font-size:14px}
+.vr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
+.vr img,.vr .noimg{width:52px;height:52px;object-fit:cover;flex:none;font-size:26px;filter:var(--imgf)}
+.vr span{flex:1}
+.vr .mk{position:static;flex:none}
+.danger{margin-top:36px;padding:10px 18px;border:1px solid var(--ox);color:var(--ox);border-radius:22px;font-size:16px}
+.empty{color:var(--mut);font-style:italic;font-size:16px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 84px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:10px 12px 10px 18px;background:var(--ink);color:var(--bg);border-radius:24px;font-size:16px;box-shadow:var(--shade)}
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{flex:none;color:var(--bg);font-weight:500;text-decoration:underline;padding:6px}
+/* citations */
+.body sup.cite{font-size:13px;line-height:0;color:var(--mut);cursor:pointer;padding:0 1px}
+.body sup.cite:hover{color:var(--brass)}
+.citebox{position:fixed;left:12px;right:12px;bottom:calc(var(--tabh) + 84px + env(safe-area-inset-bottom));z-index:45;max-width:640px;margin:0 auto;padding:14px 44px 14px 16px;background:var(--bg2);border:1px solid var(--brass);box-shadow:var(--shade);font-size:15px;line-height:1.5}
+.overlay~.citebox,.citebox.ov{bottom:calc(84px + env(safe-area-inset-bottom))}
+.citebox b{display:block;font-family:"Cormorant Garamond",serif;font-size:18px;color:var(--brass)}
+.citebox button{position:absolute;top:4px;right:4px}
+.body .hl{background:color-mix(in srgb,var(--brass) 28%,transparent);outline:6px solid color-mix(in srgb,var(--brass) 28%,transparent)}
+
+/* quill + nudges */
+.vbar{gap:10px}
+.vbar .q{width:50px;color:var(--brass)}
+.vbar .q.nudge{border-color:var(--brass);box-shadow:0 0 0 3px color-mix(in srgb,var(--brass) 35%,transparent),var(--shade);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--brass) 10%,transparent),var(--shade)}}
+.keep{margin-top:28px}
+.tabs{grid-template-columns:repeat(3,1fr)}
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs button{font-size:15.5px;position:relative;white-space:nowrap}
+.dot::after{content:"";position:absolute;top:10px;left:calc(50% + 14px);width:8px;height:8px;border-radius:50%;background:var(--brass)}
+
+/* commonplace */
+.cph{padding:28px 0 4px}
+.cph h2{font-size:clamp(34px,8vw,46px)}
+.daily{margin:22px 0;padding:22px 20px 18px;background:var(--card);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-7px;box-shadow:var(--shade)}
+.daily .lab{margin:0 0 10px;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;font-style:italic;color:var(--brass)}
+.daily blockquote{margin:0;font-size:clamp(20px,5vw,24px);line-height:1.45;font-style:italic}
+.daily .link{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;margin:0 0 8px}
+.daily .link i{color:var(--brass);font-style:normal;padding:0 6px}
+.prov{margin:14px 0 0;font-size:15px;line-height:1.5;color:var(--mut)}
+.prov em{color:var(--ink)}
+.prov a{color:var(--brass)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.acts button,.acts a{height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 16px;border:1px solid var(--line);border-radius:22px;font-size:16px;color:var(--ink);text-decoration:none;background:var(--bg)}
+.acts .pri{background:var(--brass);border-color:var(--brass);color:var(--bg);font-weight:500}
+.acts svg{width:18px;height:18px}
+.daily .wait{padding:20px 0;text-align:left}
+.book h3{font-size:30px;margin:40px 0 4px}
+.entry{padding:20px 0;border-bottom:1px solid var(--line)}
+.entry blockquote{margin:0;font-size:19px;line-height:1.55;font-style:italic}
+.entry .prov{margin-top:8px}
+.entry .acts{margin-top:10px}
+.entry .acts button{height:40px;font-size:15px;padding:0 14px}
+.own{margin:14px 0 4px;display:grid;gap:8px}
+.own textarea,.own input,#cpq{width:100%;font-size:16px;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:2px}
+.own textarea{min-height:80px;font-style:italic}
+.own .go{justify-self:start}
+details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px 0;font-style:italic}
+
+/* journal */
+.jform{margin:22px 0 8px;padding:20px;background:var(--card);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-7px;box-shadow:var(--shade)}
+.jform label{display:block;font-family:"Cormorant Garamond",serif;font-size:24px;font-style:italic;font-weight:600;margin-bottom:10px}
+.jform textarea,.jedit{display:block;width:100%;min-height:110px;resize:vertical;font-size:17px;line-height:1.55;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:2px}
+.jrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px;font-size:15px;color:var(--mut)}
+.jrow input[type=date]{height:44px;font-size:16px;padding:0 10px;background:var(--bg);border:1px solid var(--line);border-radius:2px;color:var(--ink)}
+.jrow label{display:flex;align-items:center;gap:8px;font:inherit;margin:0;font-style:italic}
+.jrow input[type=checkbox]{width:20px;height:20px;accent-color:var(--brass)}
+.jgrid{display:grid;gap:18px;margin-top:22px}
+@media (min-width:640px){.jgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.jgrid>div{background:var(--bg2);border:1px solid var(--line);padding:14px}
+.jgrid h4{font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;margin:0 0 8px;color:var(--brass)}
+.calh{display:flex;align-items:center;justify-content:space-between}
+.calh b{font-family:"Cormorant Garamond",serif;font-size:20px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.calg i{font-size:13px;color:var(--mut);font-style:normal}
+.calg button{aspect-ratio:1;min-height:34px;border-radius:50%;font-size:15px;color:var(--mut)}
+.calg button:disabled{opacity:.45;cursor:default}
+.calg .a{color:var(--ink);background:color-mix(in srgb,var(--brass) 16%,transparent)}
+.calg .n{color:var(--bg);background:var(--brass);font-weight:500}
+.calg .t{outline:1px solid var(--brass)}
+.calk{margin:8px 0 0;font-size:13px;color:var(--mut)}
+.calk span{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:middle}
+.calk .n{background:var(--brass)}.calk .a{background:color-mix(in srgb,var(--brass) 30%,transparent)}
+.otd{display:block;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}
+.otd b{display:block;font-family:"Cormorant Garamond",serif;font-size:19px;color:var(--brass)}
+.otd span{font-size:16px;font-style:italic}
+#jq{width:100%;font-size:16px;padding:10px 12px;margin:26px 0 4px;background:var(--bg2);border:1px solid var(--line);border-radius:2px}
+.mon{font-size:30px;margin:34px 0 0;padding-bottom:6px;border-bottom:1px solid var(--brass)}
+.day{padding:18px 0 6px;scroll-margin-top:70px}
+.day h3{font-size:22px;color:var(--brass);margin-bottom:8px}
+.day.flash{animation:flash 1.6s}
+@keyframes flash{0%{background:color-mix(in srgb,var(--brass) 25%,transparent)}100%{background:transparent}}
+.jn{margin:0 0 12px;padding-left:14px;border-left:2px solid var(--brass)}
+.jn p{margin:0;font-size:18px;line-height:1.6;overflow-wrap:anywhere}
+.jn small{font-size:14px;color:var(--mut)}
+.jn small button{color:var(--mut);text-decoration:underline;padding:6px 2px}
+.auto{font-size:15px;line-height:1.5;color:var(--mut);padding:2px 0 8px}
+.auto p{margin:0 0 4px}
+.auto b{color:var(--ink);font-weight:500;margin-right:4px}
+.auto button{color:var(--mut);text-decoration:underline;text-decoration-color:var(--line);text-align:left}
+.keepsafe{margin-top:40px;padding-top:10px;border-top:1px solid var(--line)}
+.keepsafe h3{font-size:24px;margin:10px 0 4px}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#jrestoreMsg .danger{margin:10px 0 0;display:block}
+
+/* picker */
+.pick h3{font-size:24px;margin:22px 0 6px}
+.pick label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:17px;line-height:1.5;cursor:pointer}
+.pick input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--brass)}
+.pick .go{margin-top:18px}
+.pickbar{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
+@media (min-width:900px){.feed{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ib" id="statsBtn" aria-label="Your reading ledger"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg></button>
+  <h1 class="brand">Sarah's <b>Encyclopedia</b></h1>
+  <div class="r">
+    <button class="ib" id="themeBtn" aria-label="Switch between candlelight and daylight"><svg viewBox="0 0 24 24"><path d="M12 3c2 2.4 2 4 0 5.5C10 7 10 5.4 12 3z"/><rect x="9" y="10.5" width="6" height="10" rx="1"/><path d="M7 21h10"/></svg></button>
+    <button class="ib" id="searchBtn" aria-label="Search the encyclopedia"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section id="tab-surprise">
+    <div class="rd" id="sr"><p class="wait">Pulling a volume from the shelf…</p></div>
+  </section>
+  <section id="tab-foryou" hidden>
+    <div class="fyhead">
+      <h2>For you</h2>
+      <p class="note" id="fynote"></p>
+    </div>
+    <form class="whim" id="whimForm">
+      <label for="whim">What has caught your curiosity today?</label>
+      <textarea id="whim" rows="2" placeholder="A word, a sentence, a half-formed thought… lighthouses, or why medieval monks kept bees"></textarea>
+      <div class="wrow"><button class="go" type="submit">Follow this thread</button></div>
+      <div class="chips" id="chips"></div>
+      <p class="hint" id="whimHint"></p>
+    </form>
+    <div class="feed" id="feed"></div>
+    <div id="sentinel">Searching the stacks…</div>
+  </section>
+  <section id="tab-commonplace" hidden>
+    <div class="cph">
+      <h2 id="cpDate">Today</h2>
+      <p class="note">Every line here is copied word for word from Wikipedia or Wikiquote, with the source they cite. Nothing is written by AI.</p>
+    </div>
+    <div class="daily" id="dFact"></div>
+    <div class="daily" id="dQuote"></div>
+    <div class="daily" id="dLink"></div>
+    <div class="book">
+      <h3>Your commonplace</h3>
+      <p class="note" id="cpCount"></p>
+      <details class="add"><summary>Add your own (a lyric, a book, anything)</summary>
+        <form class="own" id="ownForm">
+          <textarea id="ownText" placeholder="The words, exactly as written"></textarea>
+          <input id="ownSrc" placeholder="Source: author, work, page or track">
+          <button class="go" type="submit">Add to commonplace</button>
+        </form>
+      </details>
+      <input id="cpq" type="search" placeholder="Search your commonplace…" autocomplete="off">
+      <div id="cpList"></div>
+      <div class="acts"><button type="button" id="cpCopyAll">Copy all as text</button></div>
+    </div>
+  </section>
+  <section id="tab-journal" hidden>
+    <div class="cph">
+      <h2>Journal</h2>
+      <p class="note" id="jstat"></p>
+    </div>
+    <form class="jform" id="jform">
+      <label for="jtext">What piqued your interest today?</label>
+      <textarea id="jtext" placeholder="Something you thought about, looked up, overheard or wrote down. Links are fine."></textarea>
+      <div class="jrow">
+        <input type="date" id="jdate" aria-label="Date of this entry">
+        <label><input type="checkbox" id="jsteer" checked> Also steer For you</label>
+      </div>
+      <div class="wrow"><button class="go" type="submit">Add to journal</button></div>
+    </form>
+    <div class="jgrid">
+      <div><h4>On this day</h4><div id="otd"></div></div>
+      <div id="cal"></div>
+    </div>
+    <input id="jq" type="search" placeholder="Search your journal…" autocomplete="off">
+    <div id="jlist"></div>
+    <div class="keepsafe">
+      <h3>Keep it safe</h3>
+      <p class="note" id="jbnote"></p>
+      <div class="acts">
+        <button type="button" class="pri" id="jbackup">Download a backup</button>
+        <span class="filebtn"><button type="button" tabindex="-1">Restore a backup</button><input type="file" id="jrestoreFile" accept="application/json,.json" aria-label="Restore a backup file"></span>
+        <button type="button" id="jcopy">Copy journal as text</button>
+      </div>
+      <p class="note" id="jrestoreMsg"></p>
+    </div>
+  </section>
+</main>
+
+<div class="vbar" id="sbar">
+  <button class="v dn" aria-label="Not for me" aria-pressed="false"><svg viewBox="0 0 24 24"><g transform="rotate(180 12 12)"><path d="M7 10v11H3V10z"/><path d="M7 10l4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 21H7"/></g></svg></button>
+  <button class="mid" id="nextBtn">Turn the page</button>
+  <button class="v q" aria-label="Add to commonplace"><svg viewBox="0 0 24 24"><path d="M20 3C12 4 7 9 5 17l-1 4M20 3c-1 6-5 10-11 11M8 13h5"/></svg></button>
+  <button class="v up" aria-label="I liked this" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 10v11H3V10z"/><path d="M7 10l4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 21H7"/></svg></button>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="surprise" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg><span>Surprise me</span></button>
+  <button role="tab" data-tab="foryou" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 20V5h3v15M7 20V7h3v13M12 20l2-14 3 .5-2 14z"/><path d="M3 20h18"/></svg><span>For you</span></button>
+  <button role="tab" data-tab="commonplace" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M20 3C12 4 7 9 5 17l-1 4M20 3c-1 6-5 10-11 11M8 13h5"/></svg><span>Commonplace</span></button>
+  <button role="tab" data-tab="journal" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Journal</span></button>
+</nav>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="otop">
+    <button class="ib" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="trail" id="trail"></div>
+  </div>
+  <main><div class="rd" id="or"></div></main>
+  <div class="vbar" id="obar">
+    <button class="v dn" aria-label="Not for me" aria-pressed="false"><svg viewBox="0 0 24 24"><g transform="rotate(180 12 12)"><path d="M7 10v11H3V10z"/><path d="M7 10l4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 21H7"/></g></svg></button>
+    <button class="mid" id="pullBtn">Pull a thread</button>
+    <button class="v q" aria-label="Add to commonplace"><svg viewBox="0 0 24 24"><path d="M20 3C12 4 7 9 5 17l-1 4M20 3c-1 6-5 10-11 11M8 13h5"/></svg></button>
+    <button class="v up" aria-label="I liked this" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 10v11H3V10z"/><path d="M7 10l4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 21H7"/></svg></button>
+  </div>
+</div>
+
+<dialog id="searchDlg">
+  <div class="dtop"><h2>Search the stacks</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dbody">
+    <form id="searchForm"><input id="q" type="search" placeholder="Any subject at all…" autocomplete="off" enterkeyhint="search"></form>
+    <div class="feed" id="results"></div>
+  </div>
+</dialog>
+
+<dialog id="pickDlg">
+  <div class="dtop"><h2>Add to commonplace</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dbody pick">
+    <p class="note">Tick the lines to keep, or select any text in the article and tap the quill.</p>
+    <div id="pickList"></div>
+    <div class="pickbar"><button class="go" id="pickSave" type="button">Keep these lines</button></div>
+  </div>
+</dialog>
+
+<dialog id="statsDlg">
+  <div class="dtop"><h2>Your reading ledger</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dbody led" id="ledger"></div>
+</dialog>
+
+<script>
+{
+const W='https://en.wikipedia.org';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const wpick=(xs,f)=>{const tot=xs.reduce((s,x)=>s+f(x),0);let r=Math.random()*tot;for(const x of xs){r-=f(x);if(r<=0)return x}return xs[xs.length-1]};
+const load=(k,d)=>{try{const v=localStorage.getItem('se.'+k);return v?JSON.parse(v):d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('se.'+k,JSON.stringify(v))}catch{}};
+const day=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const UP='<svg viewBox="0 0 24 24"><path d="M7 10v11H3V10z"/><path d="M7 10l4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 21H7"/></svg>';
+const DN=UP.replace('<path','<g transform="rotate(180 12 12)"><path').replace('</svg>','</g></svg>');
+const QUILL='<svg viewBox="0 0 24 24"><path d="M20 3C12 4 7 9 5 17l-1 4M20 3c-1 6-5 10-11 11M8 13h5"/></svg>';
+const THREAD='<svg viewBox="0 0 24 24"><path d="M4 18c3 0 3-6 6-6s3 6 6 6 3-8 4-12"/><circle cx="20" cy="5" r="1.5"/></svg>';
+
+/* ---------- state ---------- */
+const S={votes:load('votes',{}),weights:load('weights',{}),read:load('read',[]),whims:load('whims',[]),pins:load('pins',[]),trails:load('trails',[]),cp:load('cp',[]),depth:load('depth',{}),daily:load('daily',{}),used:load('used',[])};
+const readSet=new Set(S.read);
+const shown=new Set();
+const STARTERS=['Science','History','Geography','Arts','Technology'];
+const THRESH=10;
+const nVotes=()=>Object.keys(S.votes).length;
+S.rlog=load('rlog',[]);
+function logRead(t){const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(S.rlog.some(r=>r.d===k&&r.t===t))return;S.rlog.push({t,d:k,at:Date.now()});if(S.rlog.length>20000)S.rlog.splice(0,S.rlog.length-20000);save('rlog',S.rlog)}
+function markRead(t){logRead(t);if(readSet.has(t))return;readSet.add(t);S.read.push(t);if(S.read.length>5000)S.read.splice(0,S.read.length-5000);save('read',S.read)}
+
+/* ---------- theme ---------- */
+const root=document.documentElement;
+const setTheme=t=>{root.dataset.theme=t;save('theme',t);document.querySelector('meta[name=theme-color]').content=t==='light'?'#ebe0c8':'#14100d'};
+setTheme(load('theme','dark'));
+$('#themeBtn').onclick=()=>setTheme(root.dataset.theme==='light'?'dark':'light');
+
+/* ---------- wikipedia ---------- */
+async function api(p){
+  const u=new URL(W+'/w/api.php');
+  for(const [k,v] of Object.entries({action:'query',format:'json',formatversion:2,origin:'*',...p}))u.searchParams.set(k,v);
+  const r=await fetch(u);if(!r.ok)throw Error('HTTP '+r.status);return r.json();
+}
+const PROPS={prop:'pageimages|extracts|description',exintro:1,explaintext:1,exsentences:2,exlimit:20,piprop:'thumbnail',pithumbsize:640,redirects:1};
+const toCards=j=>(j.query?.pages||[]).filter(p=>!p.missing&&p.ns===0).sort((a,b)=>(a.index??0)-(b.index??0)).map(p=>({title:p.title,extract:p.extract||p.description||'',thumb:p.thumbnail?.source||'',desc:p.description||''}));
+const fromSearch=async(q,off=0,n=20)=>toCards(await api({...PROPS,generator:'search',gsrsearch:q,gsrlimit:n,gsroffset:off,gsrnamespace:0}));
+const fromRandom=async n=>toCards(await api({...PROPS,generator:'random',grnnamespace:0,grnlimit:n}));
+const fromTitles=async ts=>ts.length?toCards(await api({...PROPS,titles:ts.slice(0,20).join('|')})):[];
+const JUNK=/articles|pages|wikipedia|wikidata|cs1|use (dmy|mdy)|short description|webarchive|stubs?\b|disambiguation|redirects|templates?\b|coordinates|commons category|living people|good articles|featured articles/i;
+async function getCats(t){
+  const j=await api({prop:'categories',titles:t,clshow:'!hidden',cllimit:'max',redirects:1});
+  return (j.query?.pages?.[0]?.categories||[]).map(c=>c.title.replace(/^Category:/,'')).filter(c=>!JUNK.test(c)).slice(0,15);
+}
+const enc=t=>encodeURIComponent(t.replace(/ /g,'_'));
+const BORING=/^(List|Lists|Index|Outline|Glossary|Timeline) of|\(disambiguation\)|^\d{1,4}$|^(January|February|March|April|May|June|July|August|September|October|November|December) \d/;
+
+/* ---------- curiosities (free-text interests) ---------- */
+const STOP=new Set(("i im i'm ive i've me my mine we our us you your a an the and or but nor of in on at to for with about from into onto by as is are was were be been being am it its it's this that these those there here really very so just also too some any all more most much many lot lots bit little today tonight lately recently currently right now at the moment kind sort stuff things thing interested interesting curious curiosity wondering wonder want wanna like love loving know knowing learn learning read reading how why what when where who which whether maybe perhaps think thinking thought feel feeling have has had do does did doing get got getting something anything everything else other again mostly especially obsessed obsession into fascinated fascinating keen can could would should will might must quite pretty super random keep keeps kept make makes made use used uses go goes went come came look looking find found see seen been lately learnt learned watched watching saw heard listening").split(' '));
+function terms(text){
+  const out=[];
+  for(const chunk of text.toLowerCase().split(/[,;\n\/.?!:]|\band\b|\bor\b|\bplus\b|&/)){
+    const w=chunk.replace(/[^\p{L}\p{N}\s'-]/gu,' ').split(/\s+/).map(x=>x.replace(/^['-]+|['-]+$/g,'')).filter(x=>x&&!STOP.has(x));
+    if(!w.length)continue;
+    if(w.length<=4)out.push(w.join(' '));else w.filter(x=>x.length>3).forEach(x=>out.push(x));
+  }
+  return [...new Set(out)].slice(0,10);
+}
+const HALF=2; // days for a curiosity to fade to half strength
+function activeTerms(){
+  const m=new Map(),now=Date.now();
+  for(const h of S.whims){
+    const w=.5**((now-h.at)/864e5/HALF);
+    for(const t of h.terms){if((h.off||[]).includes(t))continue;const v=S.pins.includes(t)?1:w;if(v>=.12)m.set(t,Math.max(m.get(t)||0,v))}
+  }
+  for(const t of S.pins)if(!m.has(t))m.set(t,1);
+  return [...m].map(([t,w])=>({t,w})).sort((a,b)=>b.w-a.w);
+}
+function renderChips(){
+  const ts=activeTerms();
+  $('#chips').innerHTML=ts.map(({t,w})=>`<span class="chip${S.pins.includes(t)?' pin':''}" style="opacity:${(.45+.55*w).toFixed(2)}"><button type="button" data-pin="${esc(t)}" aria-label="${S.pins.includes(t)?'Unpin':'Keep'} ${esc(t)}">${esc(t)}</button><button type="button" class="x" data-drop="${esc(t)}" aria-label="Drop ${esc(t)}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>`).join('');
+  $('#whimHint').textContent=ts.length?'Curiosities fade over a few days as new ones arrive. Tap one to keep it, × to drop it.':'Type anything. It steers the feed alongside your votes, and finds odd links between your interests.';
+}
+$('#chips').onclick=e=>{
+  const p=e.target.closest('[data-pin]'),d=e.target.closest('[data-drop]');
+  if(p){const t=p.dataset.pin;S.pins=S.pins.includes(t)?S.pins.filter(x=>x!==t):[...S.pins,t];save('pins',S.pins)}
+  else if(d){const t=d.dataset.drop;S.pins=S.pins.filter(x=>x!==t);S.whims.forEach(h=>{if(h.terms.includes(t))(h.off??=[]).push(t)});save('pins',S.pins);save('whims',S.whims)}
+  else return;
+  renderChips();resetFeed();
+};
+$('#whimForm').onsubmit=e=>{
+  e.preventDefault();
+  const text=$('#whim').value.trim();if(!text)return;
+  const ts=terms(text);if(!ts.length){$('#whimHint').textContent='Couldn’t find a subject in that. Try a word or two.';return}
+  S.whims.push({text,terms:ts,at:Date.now()});if(S.whims.length>300)S.whims.shift();save('whims',S.whims);
+  $('#whim').value='';renderChips();resetFeed();
+};
+
+/* ---------- votes ---------- */
+async function vote(title,v,thumb){
+  const prev=S.votes[title];
+  if(prev)(prev.cats||[]).forEach(c=>S.weights[c]=(S.weights[c]||0)-prev.v);
+  if(prev&&prev.v===v){delete S.votes[title]}
+  else{
+    const rec={title,thumb:thumb||prev?.thumb||'',v,ts:Date.now(),cats:prev?.cats||null};
+    S.votes[title]=rec;
+    if(!rec.cats){try{rec.cats=await getCats(title)}catch{rec.cats=[]}}
+    if(S.votes[title]===rec)rec.cats.forEach(c=>S.weights[c]=(S.weights[c]||0)+v);
+  }
+  for(const k in S.weights)if(!S.weights[k])delete S.weights[k];
+  save('votes',S.votes);save('weights',S.weights);syncBars();updateNote();
+}
+// optimistic UI: mark the vote immediately, categories arrive after
+function castVote(title,v,thumb){const was=S.votes[title]?.v;vote(title,v,thumb);syncBars(title,was===v?0:v)}
+function syncBars(t,optim){
+  for(const [bar,cur] of [[$('#sbar'),surpriseCur],[$('#obar'),overCur]]){
+    if(!cur)continue;
+    const v=t===cur.title&&optim!==undefined?optim:S.votes[cur.title]?.v||0;
+    bar.querySelector('.up').setAttribute('aria-pressed',v===1);
+    bar.querySelector('.dn').setAttribute('aria-pressed',v===-1);
+  }
+}
+let toastTimer;
+function toast(msg,undo){
+  document.querySelector('.toast')?.remove();clearTimeout(toastTimer);
+  const t=document.createElement('div');t.className='toast';t.innerHTML=`<span></span>${undo?'<button>Undo</button>':''}`;
+  t.querySelector('span').textContent=msg;
+  if(undo)t.querySelector('button').onclick=()=>{undo();t.remove()};
+  document.body.append(t);toastTimer=setTimeout(()=>t.remove(),4000);
+}
+
+/* ---------- article reader ---------- */
+const DROP_SECTIONS=/^(references|notes|citations|sources|external links|bibliography|footnotes|further reading|notes and references|references and notes|works cited)$/i;
+function cleanArticle(html,heroFile){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  // keep Wikipedia's own citations: collect the reference list before it is dropped
+  const cites={};
+  doc.querySelectorAll('li[id^="cite_note"],[id^="cite_note"]').forEach(li=>{
+    const r=li.querySelector('.mw-reference-text,.reference-text')||li;
+    const t=r.textContent.replace(/^\s*\^\s*/,'').replace(/\s+/g,' ').trim();
+    let u=[...r.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).map(h=>h.startsWith('//')?'https:'+h:h).find(h=>/^https?:/.test(h)&&!/wikipedia\.org|wikidata\.org|doi\.org\/?$/.test(h))||'';
+    if(t&&!cites[li.id])cites[li.id]={t,u};
+  });
+  doc.querySelectorAll('sup.mw-ref,sup.reference').forEach(s=>{
+    const a=s.querySelector('a[href*="#"]'),id=a?decodeURIComponent(a.getAttribute('href').split('#').pop()):'';
+    if(!id||!cites[id]){s.remove();return}
+    const n=doc.createElement('sup');n.className='cite';n.dataset.c=id;n.textContent=(s.textContent.trim()||'[*]').replace(/\s+/g,'');s.replaceWith(n);
+  });
+  doc.querySelectorAll('script,style,link,meta,iframe,object,embed,noscript,header,.pcs-edit-section-link-container,.mw-empty-elt,.navbox,.navbox-styles,.ambox,.mbox-small,.metadata,.noprint,.pcs-collapse-table-collapsed-container,.pcs-collapse-table-collapsed-bottom,.pcs-footer,.mw-editsection').forEach(n=>n.remove());
+  doc.querySelectorAll('section').forEach(s=>{const h=s.querySelector('h2,h3');if(h&&DROP_SECTIONS.test(h.textContent.trim()))s.remove()});
+  doc.querySelectorAll('.pcs-collapse-table-container').forEach(c=>{
+    const d=doc.createElement('details'),sm=doc.createElement('summary');
+    const head=c.querySelector('.pcs-collapse-table-header');
+    sm.textContent=(head?.textContent||'').trim()||'Quick facts';head?.remove();
+    d.append(sm,...[...c.childNodes]);c.replaceWith(d);
+  });
+  doc.querySelectorAll('span.pcs-lazy-load-placeholder').forEach(s=>{
+    const img=doc.createElement('img');let src=s.dataset.src||'';if(src.startsWith('//'))src='https:'+src;
+    img.src=src;img.alt=s.dataset.alt||'';img.loading='lazy';if(s.dataset.width)img.width=+s.dataset.width;if(s.dataset.height)img.height=+s.dataset.height;
+    if(s.dataset.class)img.className=s.dataset.class;s.replaceWith(img);
+  });
+  let first=true;
+  for(const el of doc.body.querySelectorAll('*')){
+    for(const a of [...el.attributes])if(/^on|^style$|^srcset$/i.test(a.name))el.removeAttribute(a.name);
+    if(el.tagName==='IMG'){
+      let s=el.getAttribute('src')||'';if(s.startsWith('//'))el.src='https:'+s;
+      if(first&&heroFile&&fileOf(el.src)===heroFile){(el.closest('figure,.thumb')||el).remove()}
+      first=false;
+    }
+    if(el.tagName==='A'){
+      const h=el.getAttribute('href')||'';
+      if(/^javascript:/i.test(h)){el.removeAttribute('href');continue}
+      if(h.startsWith('./')){
+        const raw=h.slice(2).split('#')[0];let t;try{t=decodeURIComponent(raw).replace(/_/g,' ')}catch{t=raw}
+        if(/^[A-Za-z ]+:/.test(t)){el.href=W+'/wiki/'+raw;el.target='_blank';el.rel='noopener'}
+        else{el.dataset.wt=t;el.setAttribute('href','#')}
+      }else if(h.startsWith('#')){/* footnote anchors: leave */}
+      else{el.target='_blank';el.rel='noopener'}
+    }
+  }
+  return {body:doc.body,cites};
+}
+const fileOf=u=>{try{const p=decodeURIComponent(new URL(u).pathname).split('/');let f=p.pop();if(/^\d+px-/.test(f))f=f.replace(/^\d+px-/,'');else if(p.includes('thumb'))f=p.pop();return f.replace(/\.(png|jpg|jpeg)$/i,'').toLowerCase()}catch{return''}};
+
+// fetch + clean an article (small cache, shared by the reader and the daily pages)
+const artCache=new Map();
+async function fetchArticle(title,pre){
+  const key=sum0(pre)||title;
+  if(artCache.has(key))return artCache.get(key);
+  const p=(async()=>{
+    const [sum,html]=await Promise.all([
+      pre?Promise.resolve(pre):fetch(W+'/api/rest_v1/page/summary/'+enc(key)).then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch(W+'/api/rest_v1/page/mobile-html/'+enc(key)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()})
+    ]);
+    let hero=sum?.thumbnail?.source||'';if(hero)hero=hero.replace(/\/(\d+)px-/,(m,n)=>+n<800?'/800px-':m);
+    const {body,cites}=cleanArticle(html,hero?fileOf(hero):'');
+    return {title:sum?.title||title,desc:sum?.description||'',thumb:sum?.thumbnail?.source||'',hero,rev:sum?.revision||'',body,cites};
+  })();
+  artCache.set(key,p);if(artCache.size>12)artCache.delete(artCache.keys().next().value);
+  p.catch(()=>artCache.delete(key));
+  return p;
+}
+const permalink=(t,rev)=>rev?`${W}/w/index.php?title=${enc(t)}&oldid=${rev}`:`${W}/wiki/${enc(t)}`;
+
+async function readInto(el,title,{go,pre,hl}={}){
+  el._art=null;el.innerHTML='<p class="wait">Taking it down from the shelf…</p>';
+  const a=await fetchArticle(title,pre);
+  const real=a.title;
+  el.innerHTML=`${a.hero?`<figure class="hero"><img alt=""></figure>`:''}
+    <h2 class="ttl"></h2>${a.desc?'<p class="dsc"></p>':''}
+    <div class="orn">❦</div>
+    <div class="body">${a.body.innerHTML}</div>
+    <div class="after">
+      <button class="pull keepbtn" type="button">${QUILL}<span><h3>Anything worth keeping?</h3><p>Lines from this page that stood out, ready for your commonplace</p></span></button>
+      <button class="pull keep thr" type="button">${THREAD}<span><h3>Pull a thread</h3><p></p></span></button>
+      <h4>Shelved nearby</h4><div class="rel"><p class="empty">Looking along the shelf…</p></div>
+      <a class="wiki" target="_blank" rel="noopener">Read this page on Wikipedia</a>
+    </div>`;
+  if(a.hero)el.querySelector('.hero img').src=a.hero;
+  el.querySelector('.ttl').textContent=real;
+  if(a.desc)el.querySelector('.dsc').textContent=a.desc;
+  el.querySelector('.wiki').href=W+'/wiki/'+enc(real);
+  el.dataset.title=real;el.dataset.thumb=a.thumb;el._art=a;
+  markRead(real);
+  const nextThread=threadFrom(el);
+  el.querySelector('.thr p').textContent=nextThread?'Wander on to “'+nextThread+'”':'Wander somewhere connected';
+  el.querySelector('.thr').onclick=()=>{const t=threadFrom(el)||nextThread;t&&go(t)};
+  el.querySelector('.keepbtn').onclick=()=>openPicker(el,true);
+  el.onclick=e=>{
+    const l=e.target.closest('a[data-wt]');if(l){e.preventDefault();go(l.dataset.wt);return}
+    const c=e.target.closest('sup.cite');if(c){showCite(a.cites[c.dataset.c]);return}
+    const m=e.target.closest('.mini');if(m)go(m.dataset.t)};
+  fromSearch('morelike:'+real,0,8).then(cs=>{
+    cs=cs.filter(c=>c.title!==real);
+    el.querySelector('.rel').innerHTML=cs.length?cs.map(c=>`<button class="mini" data-t="${esc(c.title)}">${c.thumb?`<img src="${esc(c.thumb)}" alt="" loading="lazy">`:`<div class="noimg">${esc(c.title[0])}</div>`}<b>${esc(c.title)}</b></button>`).join(''):'<p class="empty">Nothing shelved nearby.</p>';
+  }).catch(()=>{el.querySelector('.rel').innerHTML='<p class="empty">Couldn’t look along the shelf.</p>'});
+  if(hl)requestAnimationFrame(()=>highlight(el,hl));
+  return {title:real,thumb:a.thumb};
+}
+// scroll to and mark the passage a daily card came from
+function highlight(el,text){
+  const key=text.slice(0,60);
+  const b=[...el.querySelectorAll('.body p,.body li,.body blockquote')].find(x=>blockText(x).includes(key));
+  if(!b)return;b.classList.add('hl');b.scrollIntoView({block:'center'});
+}
+function sum0(pre){return pre?.titles?.canonical?.replace(/_/g,' ')||pre?.title}
+// choose a link from the article, leaning toward today's curiosities and away from what's been read
+function threadFrom(el){
+  const links=[...new Set([...el.querySelectorAll('.body a[data-wt]')].map(a=>a.dataset.wt))].filter(t=>!BORING.test(t)&&!readSet.has(t)&&!(t in S.votes));
+  if(!links.length)return null;
+  const words=activeTerms().flatMap(x=>x.t.split(' ')).filter(w=>w.length>2);
+  const hit=links.filter(t=>words.some(w=>t.toLowerCase().includes(w)));
+  return hit.length&&Math.random()<.7?pick(hit):pick(links);
+}
+
+/* ---------- surprise me ---------- */
+const sr=$('#sr');let surpriseCur=null;
+async function surprise(){
+  sr.innerHTML='<p class="wait">Pulling a volume from the shelf…</p>';scrollTo(0,0);surpriseCur=null;
+  try{
+    const j=await fetch(W+'/api/rest_v1/page/random/summary').then(r=>{if(!r.ok)throw Error();return r.json()});
+    surpriseCur=await readInto(sr,j.title,{pre:j,go:t=>openOverlay(t,surpriseCur?.title)});syncBars();trackDepth();
+  }catch{sr.innerHTML='<div class="err">The library is out of reach just now.<button type="button">Try again</button></div>';sr.querySelector('button').onclick=surprise}
+}
+$('#nextBtn').onclick=surprise;
+$('#sbar .up').onclick=()=>surpriseCur&&castVote(surpriseCur.title,1,surpriseCur.thumb);
+$('#sbar .dn').onclick=()=>surpriseCur&&castVote(surpriseCur.title,-1,surpriseCur.thumb);
+
+/* ---------- overlay reader with rabbit-hole trail ---------- */
+const ov=$('#overlay'),or=$('#or');let trail=[],visited=[],trailId=0,overCur=null;
+let pendingHl=null;
+function openOverlay(title,from,hl){
+  trail=from?[from,title]:[title];visited=trail.slice();trailId=Date.now();pendingHl=hl||null;
+  ov.hidden=false;document.body.classList.add('lock');history.pushState({se:trail.length},'');show();
+}
+function go(title){trail.push(title);visited.push(title);history.pushState({se:trail.length},'');show()}
+function closeOverlay(){ov.hidden=true;document.body.classList.remove('lock');overCur=null;trail=[]}
+async function show(){
+  const t=trail[trail.length-1];renderTrail();ov.scrollTop=0;overCur=null;syncBars();
+  try{
+    const hl=pendingHl;pendingHl=null;
+    overCur=await readInto(or,t,{go,hl});trackDepth();
+    if(trail[trail.length-1]===t){trail[trail.length-1]=overCur.title;const i=visited.lastIndexOf(t);if(i>=0)visited[i]=overCur.title}
+    renderTrail();saveTrail();syncBars();
+  }catch{or.innerHTML='<div class="err">This volume seems to be missing.<button type="button">Try again</button></div>';or.querySelector('button').onclick=show}
+}
+function renderTrail(){
+  const el=$('#trail');
+  el.innerHTML=trail.map((t,i)=>`${i?'<i>→</i>':''}<button data-i="${i}">${esc(t)}</button>`).join('');
+  el.scrollLeft=el.scrollWidth;
+}
+$('#trail').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=trail.length-1-+b.dataset.i;if(n>0)history.go(-n)};
+$('#backBtn').onclick=()=>history.back();
+addEventListener('popstate',e=>{if(ov.hidden)return;const n=e.state?.se||0;trail=trail.slice(0,n);if(!trail.length)closeOverlay();else show()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden&&!document.querySelector('dialog[open]'))history.back()});
+function saveTrail(){
+  const path=visited.filter((t,i)=>t!==visited[i-1]);
+  if(path.length<2)return;
+  let rec=S.trails.find(r=>r.id===trailId);
+  if(!rec){rec={id:trailId};S.trails.push(rec);if(S.trails.length>60)S.trails.shift()}
+  rec.path=path.slice(-40);rec.at=Date.now();save('trails',S.trails);
+}
+$('#pullBtn').onclick=()=>{const t=threadFrom(or);if(t)go(t);else toast('No loose threads on this page.')};
+$('#obar .up').onclick=()=>overCur&&castVote(overCur.title,1,overCur.thumb);
+$('#obar .dn').onclick=()=>overCur&&castVote(overCur.title,-1,overCur.thumb);
+
+/* ---------- for you feed ---------- */
+const fresh=c=>!readSet.has(c.title)&&!shown.has(c.title)&&!(c.title in S.votes)&&!BORING.test(c.title);
+const tag=(cs,why)=>cs.map(c=>({...c,why}));
+async function srcInterest(t){
+  const cs=(await fromSearch(t,pick([0,0,10,20]),20)).filter(fresh);
+  return tag(shuffle(cs).slice(0,2),'Because you’re curious about “'+t+'”');
+}
+async function linksOf(title){
+  const j=await api({prop:'links',titles:title,pllimit:'max',plnamespace:0,redirects:1});
+  return (j.query?.pages?.[0]?.links||[]).map(l=>l.title).filter(t=>!BORING.test(t)&&!readSet.has(t)&&!shown.has(t));
+}
+async function srcHole(t){ // a rabbit hole: curiosity → an article → somewhere it links to
+  const base=await fromSearch(t,0,10);if(!base.length)return[];
+  const seed=pick(base.slice(0,6)).title;
+  const ls=(await linksOf(seed)).filter(x=>x!==seed);if(!ls.length)return[];
+  const cs=(await fromTitles(shuffle(ls).slice(0,6))).filter(fresh).slice(0,2);
+  return cs.map(c=>({...c,why:`Rabbit hole: ${t} → ${seed} → ${c.title}`}));
+}
+async function srcMeet(a,b){
+  const cs=(await fromSearch(`${a} ${b}`,0,12)).filter(fresh);
+  return tag(shuffle(cs).slice(0,2),`Where “${a}” meets “${b}”`);
+}
+async function srcLiked(){
+  const ups=Object.values(S.votes).filter(v=>v.v>0).sort((a,b)=>b.ts-a.ts).slice(0,20);
+  if(!ups.length)return[];
+  const seed=pick(ups).title;const ls=await linksOf(seed);
+  return tag((await fromTitles(shuffle(ls).slice(0,6))).filter(fresh).slice(0,2),`A tangent from “${seed}”, which you liked`);
+}
+async function catWalk(cat,d){
+  const j=await api({list:'categorymembers',cmtitle:'Category:'+cat,cmlimit:200,cmtype:'page|subcat'});
+  const m=j.query?.categorymembers||[];
+  const pages=m.filter(x=>x.ns===0).map(x=>x.title),subs=m.filter(x=>x.ns===14).map(x=>x.title.replace(/^Category:/,'')).filter(s=>!JUNK.test(s));
+  const dive=STARTERS.includes(cat)&&d===0?.95:pages.length<4?1:.35;
+  if(subs.length&&d<3&&Math.random()<dive){try{const r=await catWalk(pick(subs),d+1);if(r.titles.length)return r}catch{}}
+  return {cat,titles:pages};
+}
+async function srcCategory(){
+  const ws=Object.entries(S.weights);const learned=nVotes()>=THRESH&&ws.some(([,v])=>v>0);
+  const cat=learned?wpick(ws,([,v])=>v>0?v+.5:.05)[0]:pick(STARTERS); // downvoted shelves stay possible, just rare
+  const {cat:leaf,titles}=await catWalk(cat,0);
+  const cs=(await fromTitles(shuffle(titles.filter(t=>!readSet.has(t)&&!shown.has(t))).slice(0,5))).filter(fresh).slice(0,2);
+  return tag(cs,leaf);
+}
+async function srcBedfellow(seed,why){
+  const r=await bedfellow(seed,(x,t)=>shown.has('bf:'+t)||readSet.has(t));if(!r)return[];
+  shown.add('bf:'+r.to);
+  const th={};try{for(const c of await fromTitles([r.art.title,r.to]))th[c.title]=c.thumb}catch{}
+  return [{kind:'bf',from:r.art.title,title:r.to,text:r.sent.t,thumbA:th[r.art.title]||r.art.thumb,thumb:th[r.to]||'',why}];
+}
+async function bedfellowSeeds(ts){
+  const out=[],pool=readPool().slice(0,30);
+  if(pool.length)out.push(srcBedfellow(pick(pool),'Strange bedfellows, from a page you’ve read'));
+  if(ts.length){const t=wpick(ts,x=>x.w).t;out.push(fromSearch(t,0,8).then(cs=>cs.length?srcBedfellow(pick(cs.slice(0,5)).title,`Strange bedfellows, by way of “${t}”`):[]))}
+  if(!out.length)out.push(randomTitle().then(j=>srcBedfellow(j.title,'Strange bedfellows')));
+  return out;
+}
+async function batch(){
+  const ts=activeTerms(),tasks=[];
+  const pt=()=>wpick(ts,x=>x.w).t;
+  if(ts.length){
+    tasks.push(srcInterest(pt()),srcInterest(pt()),srcHole(pt()),srcHole(pt()));
+    if(ts.length>1){const [a,b]=shuffle(ts.slice()).slice(0,2);tasks.push(srcMeet(a.t,b.t))}
+    tasks.push(srcCategory());
+  }else tasks.push(srcCategory(),srcCategory(),srcCategory());
+  tasks.push(srcCategory(),srcLiked(),...await bedfellowSeeds(ts));
+  const got=(await Promise.allSettled(tasks)).flatMap(r=>r.status==='fulfilled'?r.value:[]);
+  const nRand=Math.max(2,Math.round(got.length/4)); // ≈20% pure chance, against echo chambers
+  let rand=[];try{rand=tag((await fromRandom(nRand+4)).filter(fresh).slice(0,nRand),'Pure chance')}catch{}
+  const out=[];
+  for(const c of shuffle([...got,...rand]))if(c.kind==='bf'||fresh(c)){shown.add(c.title);out.push(c)}
+  return out;
+}
+const pic=(u,t)=>u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<div class="noimg">${esc(t[0])}</div>`;
+const card=c=>c.kind==='bf'?`<article class="card bf" tabindex="0" data-t="${esc(c.title)}" data-th="${esc(c.thumb)}" data-from="${esc(c.from)}" data-hl="${esc(c.text)}"><div class="pair">${pic(c.thumbA,c.from)}${pic(c.thumb,c.title)}<span class="amp">&amp;</span></div><div class="cb"><p class="why">${esc(c.why)}</p><h3>${esc(c.from)} <i>&amp;</i> ${esc(c.title)}</h3><p class="ex">“${esc(c.text)}”</p><p class="src">From Wikipedia’s article <em>${esc(c.from)}</em></p></div></article>`:`<article class="card" tabindex="0" data-t="${esc(c.title)}" data-th="${esc(c.thumb)}">${c.thumb?`<img src="${esc(c.thumb)}" alt="" loading="lazy">`:`<div class="noimg">${esc(c.title[0])}</div>`}<div class="cb"><p class="why">${esc(c.why)}</p><h3>${esc(c.title)}</h3><p class="ex">${esc(c.extract)}</p></div></article>`;
+const feed=$('#feed'),sentinel=$('#sentinel');let busy=false,gen=0,fails=0;
+async function more(){
+  if(busy)return;busy=true;const g=gen;sentinel.textContent='Searching the stacks…';
+  try{
+    const cs=await batch();if(g!==gen)return;
+    if(!cs.length)throw Error('empty');
+    fails=0;feed.insertAdjacentHTML('beforeend',cs.map(card).join(''));
+  }catch{
+    if(g!==gen)return;fails++;
+    sentinel.innerHTML=fails>2?'The stacks are out of reach just now. <button type="button" class="go" id="retry">Try again</button>':'Searching the stacks…';
+    if(fails>2){$('#retry').onclick=()=>{fails=0;more()}}
+  }finally{if(g===gen){busy=false;if(fails&&fails<=2)setTimeout(more,800);else if(!fails)checkSentinel()}}
+}
+const io=new IntersectionObserver(es=>{if(es[0].isIntersecting)more()},{rootMargin:'900px'});
+function checkSentinel(){const r=sentinel.getBoundingClientRect();if(r.top<innerHeight+900&&!$('#tab-foryou').hidden)more()}
+let feedStarted=false;
+function resetFeed(){gen++;busy=false;fails=0;shown.clear();feed.innerHTML='';updateNote();if(feedStarted)more()}
+function updateNote(){
+  const n=nVotes(),ts=activeTerms().length;
+  const parts=[];
+  if(ts)parts.push(ts===1?'one curiosity':ts+' curiosities');
+  if(n>=THRESH)parts.push(`your ${n} votes`);
+  $('#fynote').textContent=n<THRESH
+    ?`${parts.length?'Drawn from '+parts[0]+', the general collections and a little chance. ':''}Vote on ${THRESH-n} more article${THRESH-n===1?'':'s'} and the shelves will start to learn your taste.`
+    :`Drawn from ${parts.join(' and ')}, with a little pure chance.`;
+}
+const openCard=c=>c.dataset.from?openOverlay(c.dataset.from,null,c.dataset.hl):openOverlay(c.dataset.t);
+feed.onclick=e=>{const c=e.target.closest('.card');if(!c||c.dataset.dragged)return;openCard(c)};
+feed.onkeydown=e=>{if(e.key==='Enter'){const c=e.target.closest('.card');c&&openCard(c)}};
+// swipe right to keep, left to set aside
+let drag=null;
+feed.addEventListener('pointerdown',e=>{const c=e.target.closest('.card');if(!c||e.button)return;drag={c,x:e.clientX,y:e.clientY,dx:0,on:false,id:e.pointerId}});
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,c=drag.c;
+  if(!drag.on){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4){drag.on=true;c.classList.add('drag');try{c.setPointerCapture(e.pointerId)}catch{}}else{if(Math.abs(dy)>12)drag=null;return}}
+  drag.dx=dx;c.style.transform=`translateX(${dx}px) rotate(${dx/45}deg)`;
+  c.dataset.lean=dx>0?'up':'down';c.dataset.leanLabel=dx>0?'Keep':'Not for me';c.style.setProperty('--lean',Math.min(1,Math.abs(dx)/100));
+});
+const endDrag=e=>{
+  if(!drag||e.pointerId!==drag.id)return;const {c,dx,on}=drag;drag=null;c.classList.remove('drag');c.style.transform='';c.style.removeProperty('--lean');
+  if(!on)return;c.dataset.dragged=1;setTimeout(()=>delete c.dataset.dragged,60);
+  if(e.type==='pointerup'&&Math.abs(dx)>100){
+    const v=dx>0?1:-1,t=c.dataset.t,th=c.dataset.th,next=c.nextElementSibling;
+    castVote(t,v,th);c.classList.add('gone',v>0?'r':'l');setTimeout(()=>c.remove(),260);
+    toast((v>0?'Kept: ':'Set aside: ')+t,()=>{vote(t,v,th);c.classList.remove('gone','r','l');delete c.dataset.lean;feed.insertBefore(c,next&&next.parentNode===feed?next:null)});
+  }else delete c.dataset.lean;
+};
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+
+/* ---------- tabs ---------- */
+function setTab(name){
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tab===name);
+  for(const t of ['surprise','foryou','commonplace','journal'])$('#tab-'+t).hidden=name!==t;$('#sbar').hidden=name!=='surprise';
+  save('tab',name);scrollTo(0,0);
+  if(name==='commonplace')openCommonplace();if(name==='journal')openJournal();
+  if(name==='foryou'&&!feedStarted){feedStarted=true;io.observe(sentinel);more()}
+}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');b&&setTab(b.dataset.tab)};
+
+/* ---------- search ---------- */
+const sd=$('#searchDlg');let st,sq=0;
+$('#searchBtn').onclick=()=>{sd.showModal();$('#q').focus()};
+async function runSearch(){
+  const q=$('#q').value.trim(),n=++sq,res=$('#results');
+  if(!q){res.innerHTML='';return}
+  try{
+    const j=await api({action:'opensearch',search:q,limit:12,namespace:0});
+    const titles=j[1]||[];const cs=await fromTitles(titles);if(n!==sq)return;
+    cs.sort((a,b)=>titles.indexOf(a.title)-titles.indexOf(b.title));
+    res.innerHTML=cs.length?cs.map(c=>card({...c,why:c.desc})).join(''):'<p class="empty">Nothing on these shelves by that name.</p>';
+  }catch{if(n===sq)res.innerHTML='<p class="empty">The catalogue is out of reach just now.</p>'}
+}
+$('#q').oninput=()=>{clearTimeout(st);st=setTimeout(runSearch,280)};
+$('#searchForm').onsubmit=e=>{e.preventDefault();clearTimeout(st);runSearch()};
+$('#results').onclick=e=>{const c=e.target.closest('.card');if(c){sd.close();openOverlay(c.dataset.t)}};
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+
+/* ---------- ledger ---------- */
+const sdl=$('#statsDlg');let eraseArmed=false;
+function ledger(){
+  const vs=Object.values(S.votes).sort((a,b)=>b.ts-a.ts),ups=vs.filter(v=>v.v>0).length;
+  const top=Object.entries(S.weights).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,5),max=top[0]?.[1]||1;
+  const holes=S.trails.slice().sort((a,b)=>b.at-a.at).slice(0,12);
+  const whims=S.whims.slice().reverse().slice(0,20);
+  const mk=v=>`<span class="mk ${v>0?'up':'dn'}">${v>0?UP:DN}</span>`;
+  $('#ledger').innerHTML=`
+    <div class="figs"><div><b>${S.read.length}</b><span>pages read</span></div><div><b>${ups}</b><span>kept</span></div><div><b>${vs.length-ups}</b><span>set aside</span></div></div>
+    <h3>Your favourite shelves</h3>
+    ${top.length?top.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><span>${v}</span><i><span style="width:${(v/max*100).toFixed(0)}%"></span></i></div>`).join(''):'<p class="empty">Keep a few articles and your shelves will appear here.</p>'}
+    <h3>Rabbit holes</h3>
+    ${holes.length?holes.map(h=>`<div class="hole">${h.path.map(t=>`<button data-open="${esc(t)}">${esc(t)}</button>`).join('<i>→</i>')}<small>${day(h.at)} · ${h.path.length} pages deep</small></div>`).join(''):'<p class="empty">Follow a link inside any article and the path you take will be kept here.</p>'}
+    <h3>Past curiosities</h3>
+    ${whims.length?whims.map(w=>`<div class="hole">${esc(w.text)}<small>${day(w.at)}</small></div>`).join(''):'<p class="empty">Nothing noted yet. Tell the For you page what’s on your mind.</p>'}
+    <h3>Every vote</h3>
+    ${vs.length?vs.map(v=>`<button class="vr" data-open="${esc(v.title)}">${v.thumb?`<img src="${esc(v.thumb)}" alt="" loading="lazy">`:`<div class="noimg">${esc(v.title[0])}</div>`}<span>${esc(v.title)}<small>${day(v.ts)}</small></span>${mk(v.v)}</button>`).join(''):'<p class="empty">No votes yet.</p>'}
+    <button class="danger" id="erase">Erase all reading history</button><p class="empty">Your commonplace and journal are kept.</p>`;
+  eraseArmed=false;
+}
+$('#statsBtn').onclick=()=>{ledger();sdl.showModal();$('#ledger').scrollTop=0};
+$('#ledger').onclick=e=>{
+  const o=e.target.closest('[data-open]');if(o){sdl.close();openOverlay(o.dataset.open);return}
+  if(e.target.id==='erase'){
+    if(!eraseArmed){eraseArmed=true;e.target.textContent='Tap again to erase everything';return}
+    for(const k of ['votes','weights','read','whims','pins','trails','depth','daily','used','rlog'])try{localStorage.removeItem('se.'+k)}catch{}
+    location.reload();
+  }
+};
+
+/* ---------- commonplace: sentences, citations, saving ---------- */
+const blockText=b=>{let s='';const w=n=>{for(const c of n.childNodes){if(c.nodeType===3)s+=c.nodeValue;else if(c.nodeType===1&&!c.matches('sup.cite,style,script'))w(c)}};w(b);return s.replace(/\s+/g,' ').trim()};
+const ABBR=/\b(c|ca|St|Dr|Mr|Mrs|Ms|Jr|Sr|vs|U\.S|U\.K|e\.g|i\.e|No|Vol|pp?|Gen|Col|Capt|Lt|Rev|Prof|Mt|Ft|approx|fl|[A-Z])\.$/;
+// split a paragraph into sentences, keeping track of which footnotes follow each one
+function sentencesOf(b){
+  let s='';const marks=[];
+  const w=n=>{for(const c of n.childNodes){if(c.nodeType===3)s+=c.nodeValue;else if(c.nodeType===1){if(c.matches('sup.cite'))marks.push([s.length,c.dataset.c]);else if(!c.matches('style,script'))w(c)}}};
+  w(b);
+  const out=[],re=/[^.!?]+(?:[.!?]+["”’')\]]*|$)/g;let m;
+  while((m=re.exec(s))){
+    const st=m.index,en=st+m[0].length,t=m[0].replace(/\s+/g,' ').trim();if(!t)continue;
+    const cites=marks.filter(([o])=>o>st&&o<=en).map(x=>x[1]);
+    const prev=out[out.length-1];
+    if(prev&&(ABBR.test(prev.t)||/^[a-z0-9(,;:]/.test(t)||prev.t.length<20)){prev.t+=' '+t;prev.cites.push(...cites)}else out.push({t,cites});
+  }
+  return out;
+}
+const HOOK=/\b(first|only|last|never|despite|accidental(ly)?|banned|nicknamed|predict\w*|prophe\w+|famous(ly)?|ironic(ally)?|secret(ly)?|rumou?r\w*|legend\w*|curious(ly)?|unusual(ly)?|odd(ly)?|refused|mistaken(ly)?|named after|originally|invented|discovered|forb[ia]d\w*|feared|warned|insisted|obsess\w*|eccentric|bizarre|strange(ly)?|surpris\w*|unexpected(ly)?|myth\w*|smuggl\w+|disguis\w+|anonymous(ly)?|stolen|nearly|almost|inevitabl\w+|worst|best)\b/gi;
+const SAID=/\b(said|says|wrote|writes|remarked|described|called|argued|declared|observed|quipped|joked|claimed|believed|lamented|complained|recalled|predicted|warned)\b/i;
+function score(t,nc){
+  if(t.length<70||t.length>320)return -9;
+  if(/\b(may refer to|is a list|see also|citation needed)\b/i.test(t))return -9;
+  let s=0;
+  if(/[“"][^”"]{12,}[”"]/.test(t))s+=3;
+  if(SAID.test(t))s+=2;
+  s+=Math.min(3,(t.match(HOOK)||[]).length*1.5);
+  if(/\b1[0-9]{3}\b|\b20[0-2][0-9]\b/.test(t))s+=.5;
+  if(/^(He|She|It|They|This|These|Those|His|Her|Its|Their|However|But|Also|In addition|Furthermore)\b/.test(t))s-=2;
+  if(nc)s+=1;
+  return s;
+}
+// the lines in an article most likely to make good commonplace entries; frac = how far you'd read
+function bestLines(art,frac=0,n=8){
+  const blocks=[...art.body.querySelectorAll('p,blockquote')].filter(b=>!b.closest('table,details,figure,figcaption'));
+  const from=frac>0&&frac<.95?Math.floor(frac*blocks.length):0,out=[];
+  blocks.forEach((b,i)=>{for(const x of sentencesOf(b)){const s=score(x.t,x.cites.length);if(s>0)out.push({...x,s:s+(from&&i>=from?1:0),past:!!from&&i>=from})}});
+  return out.sort((a,b)=>b.s-a.s).slice(0,n);
+}
+const citeObjs=(art,ids)=>[...new Set(ids)].map(c=>art.cites[c]).filter(Boolean).map(c=>({t:c.t,u:/^https?:/.test(c.u)?c.u:''}));
+const fromArt=(art,text,ids)=>({text,kind:'wikipedia',page:art.title,url:permalink(art.title,art.rev),cites:citeObjs(art,ids)});
+function addCp(e){
+  S.cp.push({...e,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now()});
+  save('cp',S.cp);renderCp();updateQuill();refreshDailyButtons();
+}
+const inCp=t=>S.cp.some(e=>e.text===t);
+
+function showCite(c){
+  document.querySelector('.citebox')?.remove();
+  const b=document.createElement('div');b.className='citebox'+(ov.hidden?'':' ov');
+  b.innerHTML=`<b>Wikipedia’s source</b><span></span>${c?.u&&/^https?:/.test(c.u)?' <a target="_blank" rel="noopener">Open the source</a>':''}<button class="ib" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+  b.querySelector('span').textContent=c?.t||'No citation text found.';
+  if(b.querySelector('a'))b.querySelector('a').href=c.u;
+  b.querySelector('button').onclick=()=>b.remove();
+  document.body.append(b);
+}
+addEventListener('pointerdown',e=>{if(!e.target.closest('.citebox,sup.cite'))document.querySelector('.citebox')?.remove()});
+
+// saving a selection: the quill takes whatever text is selected in the article
+let selCache=null;
+document.addEventListener('selectionchange',()=>{
+  const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return;
+  const r=s.getRangeAt(0),n=r.commonAncestorContainer,el=n.nodeType===1?n:n.parentElement,body=el?.closest('.body'),rd=body?.closest('.rd');
+  if(rd)selCache={r:r.cloneRange(),rd,at:Date.now()};
+});
+function grabSel(rd){
+  const s=getSelection();
+  if(s&&!s.isCollapsed&&s.rangeCount){const r=s.getRangeAt(0);if(rd.querySelector('.body')?.contains(r.commonAncestorContainer))return r.cloneRange()}
+  return selCache&&selCache.rd===rd&&Date.now()-selCache.at<8000?selCache.r:null;
+}
+function selEntry(rd,r){
+  const art=rd._art,frag=r.cloneContents();
+  const ids=[...frag.querySelectorAll('sup.cite')].map(x=>x.dataset.c);frag.querySelectorAll('sup.cite').forEach(x=>x.remove());
+  const text=frag.textContent.replace(/\s+/g,' ').trim();
+  const endEl=r.endContainer.nodeType===1?r.endContainer:r.endContainer.parentElement;
+  const blk=endEl.closest('p,li,blockquote,dd,td,figcaption');
+  if(blk)for(const sup of blk.querySelectorAll('sup.cite')){ // the footnote for the sentence you ended in
+    if(r.comparePoint(sup,0)!==1)continue;
+    const g=document.createRange();g.setStart(r.endContainer,r.endOffset);g.setEndBefore(sup);
+    const gap=g.toString().replace(/\[[^\]]*\]/g,'');
+    if(gap.length>300||/[.!?]["”’)]*\s+\S/.test(gap))break;
+    ids.push(sup.dataset.c);
+  }
+  return fromArt(art,text,ids);
+}
+// no selection: a sheet of the lines on screen plus the page's standout lines
+const pk=$('#pickDlg');let pickItems=[],pickRd=null;
+function openPicker(rd,best){
+  const art=rd._art;if(!art)return;pickRd=rd;
+  const vis=[...rd.querySelectorAll('.body p,.body li,.body blockquote')].filter(b=>{if(b.closest('table,details'))return false;const r=b.getBoundingClientRect();return r.height&&r.bottom>70&&r.top<innerHeight-130});
+  let seq=0;const here=vis.flatMap(b=>sentencesOf(b)).filter(x=>x.t.length>25).map(x=>({...x,seq:seq++}));
+  const top=bestLines(art,0,8).filter(x=>!here.some(h=>h.t===x.t));
+  pickItems=[...here,...top];
+  const groups=best?[['Lines that stood out',top],['On your screen',here]]:[['On your screen',here],['Lines that stood out',top]];
+  $('#pickList').innerHTML=groups.filter(([,xs])=>xs.length).map(([h,xs])=>`<h3>${h}</h3>`+xs.map(x=>`<label><input type="checkbox" value="${pickItems.indexOf(x)}"><span>${esc(x.t)}</span></label>`).join('')).join('')||'<p class="empty">No complete sentences here to keep. Try selecting some text instead.</p>';
+  pk.showModal();pk.scrollTop=0;
+}
+$('#pickSave').onclick=()=>{
+  const ch=[...pk.querySelectorAll('input:checked')].map(i=>pickItems[+i.value]).sort((a,b)=>(a.seq??1e9)-(b.seq??1e9));
+  pk.close();if(!ch.length)return;
+  const groups=[];for(const x of ch){const g=groups[groups.length-1];if(g&&x.seq!=null&&g[g.length-1].seq===x.seq-1)g.push(x);else groups.push([x])}
+  groups.forEach(g=>addCp(fromArt(pickRd._art,g.map(x=>x.t).join(' '),g.flatMap(x=>x.cites))));
+  toast(groups.length>1?`Added ${groups.length} entries to your commonplace`:'Added to your commonplace');
+};
+for(const [bar,rd] of [['#sbar',sr],['#obar',or]]){
+  const q=$(bar+' .q');let held=null;
+  q.addEventListener('pointerdown',()=>{held=grabSel(rd)});
+  q.onclick=()=>{
+    if(!rd._art)return;const r=held||grabSel(rd);held=null;
+    if(r){const e=selEntry(rd,r);if(e.text.length>2){addCp(e);getSelection()?.removeAllRanges();selCache=null;toast('Added to your commonplace');return}}
+    openPicker(rd,false);
+  };
+}
+
+// how far each article has been read, so the daily fact can come from the parts you skipped
+let depthT=0,raf=0;
+function trackDepth(){
+  const rd=!ov.hidden?or:!$('#tab-surprise').hidden?sr:null;if(!rd?._art)return;
+  const b=rd.querySelector('.body');if(!b)return;const r=b.getBoundingClientRect();if(!r.height)return;
+  const f=Math.max(0,Math.min(1,(innerHeight-r.top)/r.height)),t=rd._art.title,d=S.depth[t];
+  if(!d||f>d.f+.03){
+    S.depth[t]={f:Math.max(f,d?.f||0),at:Date.now()};clearTimeout(depthT);
+    depthT=setTimeout(()=>{const ks=Object.keys(S.depth);if(ks.length>1500)ks.sort((a,b)=>S.depth[a].at-S.depth[b].at).slice(0,ks.length-1500).forEach(k=>delete S.depth[k]);save('depth',S.depth)},700);
+  }
+  updateQuill();
+}
+const onScroll=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;trackDepth()})};
+addEventListener('scroll',onScroll,{passive:true});ov.addEventListener('scroll',onScroll,{passive:true});
+// the quill glows once you're halfway through a page and haven't kept anything from it
+function updateQuill(){
+  for(const [bar,rd] of [['#sbar',sr],['#obar',or]]){
+    const t=rd._art?.title;$(bar+' .q').classList.toggle('nudge',!!t&&(S.depth[t]?.f||0)>.45&&!S.cp.some(e=>e.page===t));
+  }
+}
+
+/* ---------- the daily page: fact, quote, strange connection ---------- */
+const WQ='https://en.wikiquote.org';
+async function wq(p){
+  const u=new URL(WQ+'/w/api.php');
+  for(const [k,v] of Object.entries({action:'query',format:'json',formatversion:2,origin:'*',...p}))u.searchParams.set(k,v);
+  const r=await fetch(u);if(!r.ok)throw Error('HTTP '+r.status);return r.json();
+}
+const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+const markUsed=k=>{S.used.push(k.slice(0,90));if(S.used.length>800)S.used.splice(0,S.used.length-800);save('used',S.used)};
+const used=k=>S.used.includes(k.slice(0,90));
+function readPool(){
+  const seen=new Set(),out=[];
+  for(const t of [...Object.entries(S.depth).sort((a,b)=>b[1].at-a[1].at).map(([t])=>t),...S.read.slice().reverse()]){if(!seen.has(t)){seen.add(t);out.push(t)}if(out.length>=80)break}
+  return out;
+}
+async function randomTitle(){const j=await fetch(W+'/api/rest_v1/page/random/summary').then(r=>{if(!r.ok)throw Error();return r.json()});return j}
+async function makeFact(){
+  const pool=readPool(),picks=[];
+  await Promise.allSettled(shuffle(pool.slice(0,40)).slice(0,3).map(async t=>{
+    const art=await fetchArticle(t),f=S.depth[art.title]?.f??S.depth[t]?.f??0;
+    bestLines(art,f,5).filter(x=>!used(x.t)&&!inCp(x.t)).forEach(x=>picks.push({x,art}));
+  }));
+  if(!picks.length){const j=await randomTitle();const art=await fetchArticle(j.title,j);bestLines(art,0,4).forEach(x=>picks.push({x,art,rand:true}))}
+  if(!picks.length)throw Error('none');
+  picks.sort((a,b)=>b.x.s-a.x.s);const p=wpick(picks.slice(0,4),q=>q.x.s);
+  markUsed(p.x.t);
+  return {...fromArt(p.art,p.x.t,p.x.cites),readAt:p.rand?null:S.depth[p.art.title]?.at||null,unread:p.x.past,rand:!!p.rand};
+}
+const QSKIP=/disputed|misattributed|^attributed|quotes? about|^about\b|external links|see also|^cast\b|taglines?|^sources?$|references|unsourced|criticism|^notes$|further reading|^quotes from others/i;
+async function quotesOf(page){
+  const j=await wq({action:'parse',page,prop:'text',redirects:1});
+  const doc=new DOMParser().parseFromString(j.parse?.text||'','text/html');
+  const rootEl=doc.querySelector('.mw-parser-output')||doc.body,out=[];let h2='',h3='',s2=false,s3=false;
+  for(const el of rootEl.children){
+    const h=el.matches('h2,h3,h4')?el:el.classList.contains('mw-heading')?el.querySelector('h2,h3,h4'):null;
+    if(h){const t=h.textContent.replace(/\[edit\]/g,'').trim();if(h.tagName==='H2'){h2=t;h3='';s2=QSKIP.test(t);s3=false}else{h3=t;s3=QSKIP.test(t)}continue}
+    if(s2||s3||el.tagName!=='UL')continue; // only Wikiquote's sourced sections
+    for(const li of el.children){
+      if(li.tagName!=='LI')continue;
+      const c=li.cloneNode(true);c.querySelectorAll('ul,dl,sup,.reference,style').forEach(x=>x.remove());
+      const q=c.textContent.replace(/\s+/g,' ').trim();
+      const sl=li.querySelector(':scope>ul>li');let src='';
+      if(sl){const sc=sl.cloneNode(true);sc.querySelectorAll('ul,sup,style').forEach(x=>x.remove());src=sc.textContent.replace(/\s+/g,' ').trim()}
+      if(q.length>=25&&q.length<=360)out.push({q,src,sec:h3||h2});
+    }
+  }
+  return out;
+}
+const QCATS=['Novels','Poems','Plays','Films','Novelists','Poets','Playwrights','Epic poems','Essayists','Philosophers'];
+async function wqCat(cat,d){
+  const j=await wq({list:'categorymembers',cmtitle:'Category:'+cat,cmlimit:200,cmtype:'page|subcat'});
+  const m=j.query?.categorymembers||[],pages=m.filter(x=>x.ns===0).map(x=>x.title),subs=m.filter(x=>x.ns===14).map(x=>x.title.replace(/^Category:/,''));
+  if(subs.length&&d<3&&(pages.length<5||Math.random()<.4)){const r=await wqCat(pick(subs),d+1).catch(()=>null);if(r)return r}
+  return pages.length?pick(pages):null;
+}
+async function makeQuote(){
+  let mine=[];const pool=readPool();
+  if(pool.length&&Math.random()<.7){try{const j=await wq({titles:pool.slice(0,50).join('|'),redirects:1});mine=shuffle((j.query?.pages||[]).filter(p=>!p.missing&&p.ns===0).map(p=>p.title))}catch{}}
+  for(let i=0;i<5;i++){
+    const tail=mine.length>0;let page=mine.pop();
+    if(!page){try{page=await wqCat(pick(QCATS),0)}catch{}}
+    if(!page){try{page=(await wq({list:'random',rnnamespace:0,rnlimit:1})).query?.random?.[0]?.title}catch{}}
+    if(!page)continue;
+    let qs=[];try{qs=(await quotesOf(page)).filter(q=>!used(q.q))}catch{}
+    if(!qs.length)continue;
+    const q=wpick(qs,x=>x.src?3:1);markUsed(q.q);
+    return {text:q.q,kind:'wikiquote',page,url:`${WQ}/wiki/${enc(page)}`,attrib:q.src,sec:q.sec,tailored:tail};
+  }
+  throw Error('none');
+}
+const CSTOP=/^(people|births|deaths|century|centuries|from|with|articles|establishments|disestablishments|history|category|by|the|and|of|in|for|living|year|years)$/;
+const cw=s=>new Set(s.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3&&!CSTOP.test(w)));
+// find the link on a page that leads somewhere least like the page itself, and the sentence that makes it
+async function bedfellow(A,skip=()=>false){
+  const art=await fetchArticle(A);
+  const links=[...art.body.querySelectorAll('a[data-wt]')].filter(a=>!a.closest('table,details,figure,figcaption,.hatnote')&&!BORING.test(a.dataset.wt)&&!/^\d/.test(a.dataset.wt));
+  const titles=shuffle([...new Set(links.map(a=>a.dataset.wt))]).filter(t=>t!==art.title&&!skip(art.title,t)).slice(0,24);
+  if(titles.length<3)return null;
+  const j=await api({prop:'categories',titles:[art.title,...titles].join('|'),clshow:'!hidden',cllimit:'max',redirects:1});
+  const back={};for(const n of [...(j.query?.normalized||[]),...(j.query?.redirects||[])])back[n.to]=back[n.from]||n.from;
+  const cats={};for(const p of j.query?.pages||[])cats[p.title]=cw((p.categories||[]).map(c=>c.title.replace(/^Category:/,'')).filter(c=>!JUNK.test(c)).join(' '));
+  const aw=cats[art.title];if(!aw?.size)return null;
+  const ranked=[];
+  for(const [t,ws] of Object.entries(cats)){if(t===art.title||ws.size<3)continue;let k=0;for(const w of ws)if(aw.has(w))k++;ranked.push({t,jac:k/(aw.size+ws.size-k)})}
+  ranked.sort((x,y)=>x.jac-y.jac);
+  for(const best of ranked.slice(0,3)){
+    const as=back[best.t]||best.t,a=links.find(l=>l.dataset.wt===as)||links.find(l=>l.dataset.wt===best.t);
+    const blk=a?.closest('p,li,blockquote,dd');if(!blk)continue;
+    const lt=a.textContent.trim(),ss=sentencesOf(blk),sent=ss.find(x=>x.t.includes(lt))||ss[0];
+    if(sent&&sent.t.length<=420)return {art,to:best.t,as,sent};
+  }
+  return null;
+}
+async function makeLink(){
+  const pool=readPool();const cands=shuffle(pool.slice(0,40)).slice(0,3);
+  if(!cands.length)cands.push((await randomTitle()).title);
+  for(const A of cands){
+    let r=null;try{r=await bedfellow(A,(a,t)=>used('link:'+a+'>'+t))}catch{}
+    if(!r)continue;
+    markUsed('link:'+r.art.title+'>'+r.as);
+    return {...fromArt(r.art,r.sent.t,r.sent.cites),to:r.to,readAt:S.depth[r.art.title]?.at||null};
+  }
+  throw Error('none');
+}
+const DAILY={
+  fact:{el:'#dFact',lab:'Fact of the day',wait:'Leafing back through what you’ve read…',make:makeFact},
+  quote:{el:'#dQuote',lab:'Quote of the day',wait:'Leafing through Wikiquote…',make:makeQuote},
+  link:{el:'#dLink',lab:'Strange bedfellows',wait:'Looking for an unlikely link…',make:makeLink}
+};
+function provHTML(e){
+  const a=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+  if(e.kind==='wikipedia')return `<p class="prov">From Wikipedia’s article ${a(e.url,`<em>${esc(e.page)}</em>`)}${e.readAt?`, which you read on ${day(e.readAt)}${e.unread?', in a part you hadn’t reached':''}`:''}${e.rand?', a page chosen at random':''}.<br>${e.cites?.length?'Wikipedia cites: '+e.cites.map(c=>esc(c.t)+(c.u?' '+a(c.u,'(open source)'):'')).join(' · '):'Wikipedia gives no citation for this line.'}</p>`;
+  if(e.kind==='wikiquote')return `<p class="prov">${e.attrib?'Source given: '+esc(e.attrib)+(e.sec&&!e.attrib.includes(e.sec)?` (listed under “${esc(e.sec)}”)`:''):`Listed under “${esc(e.sec||e.page)}”; Wikiquote gives no further source line`}.<br>From Wikiquote’s page ${a(e.url,`<em>${esc(e.page)}</em>`)}${e.tailored?', which matches something you’ve read':''}.</p>`;
+  return `<p class="prov">${e.src?esc(e.src):'No source noted'}</p>`;
+}
+function renderDaily(key){
+  const e=S.daily[key],d=DAILY[key];
+  $(d.el).innerHTML=`<p class="lab">${d.lab}</p>${key==='link'?`<p class="link">${esc(e.page)}<i>→</i>${esc(e.to)}</p>`:''}<blockquote>${esc(e.text)}</blockquote>${provHTML(e)}
+    <div class="acts">${inCp(e.text)?'<button disabled>In your commonplace</button>':`<button class="pri" data-keep="${key}">${QUILL}Add to commonplace</button>`}${key==='link'?'<button data-follow>Follow the link</button>':key==='fact'?'<button data-ctx="fact">Read it in context</button>':''}<button data-again="${key}">Another</button></div>`;
+}
+function refreshDailyButtons(){for(const k in DAILY)if(S.daily[k]&&S.daily.date===todayKey())renderDaily(k)}
+function fill(key){
+  const d=DAILY[key];$(d.el).innerHTML=`<p class="lab">${d.lab}</p><p class="wait">${d.wait}</p>`;
+  d.make().then(r=>{S.daily[key]=r;save('daily',S.daily);renderDaily(key)})
+    .catch(()=>{$(d.el).innerHTML=`<p class="lab">${d.lab}</p><p class="empty">Couldn’t find one just now.</p><div class="acts"><button data-again="${key}">Try again</button></div>`});
+}
+function openCommonplace(){
+  const k=todayKey();if(S.daily.date!==k){S.daily={date:k};save('daily',S.daily)}
+  $('#cpDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  for(const key in DAILY)S.daily[key]?renderDaily(key):fill(key);
+  save('seen',k);document.querySelector('[data-tab=commonplace]').classList.remove('dot');
+  renderCp();
+}
+$('#tab-commonplace').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.keep){const x=S.daily[b.dataset.keep];if(x&&!inCp(x.text)){addCp(x);toast('Added to your commonplace')}}
+  else if(b.dataset.again)fill(b.dataset.again);
+  else if('follow' in b.dataset){const x=S.daily.link;x&&openOverlay(x.to,x.page)}
+  else if(b.dataset.ctx==='fact'){const x=S.daily.fact;x&&openOverlay(x.page,null,x.text)}
+});
+
+/* ---------- your commonplace book ---------- */
+function asText(e){
+  const src=e.kind==='wikipedia'?`Wikipedia, “${e.page}” (${e.url})${e.cites?.length?'\n  Wikipedia cites: '+e.cites.map(c=>c.t+(c.u?' '+c.u:'')).join('; '):''}`
+    :e.kind==='wikiquote'?`${e.attrib||e.sec||e.page} (via Wikiquote, ${e.url})`:(e.src||'source not noted');
+  return `“${e.text}”\n— ${src}`;
+}
+const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Copied')).catch(()=>toast('Couldn’t copy here'));
+function renderCp(){
+  const q=$('#cpq').value.trim().toLowerCase(),n=S.cp.length;
+  const xs=S.cp.slice().reverse().filter(e=>!q||[e.text,e.page,e.attrib,e.src,e.sec].join(' ').toLowerCase().includes(q));
+  $('#cpCount').textContent=n?`${n} ${n===1?'entry':'entries'}, kept in this browser only. Use “Copy all” now and then to keep a copy safe.`:'Nothing kept yet. Tap the quill while you read, or keep today’s fact or quote.';
+  $('#cpq').hidden=n<4;$('#cpCopyAll').hidden=!n;
+  $('#cpList').innerHTML=xs.map(e=>`<div class="entry" data-id="${esc(e.id)}"><blockquote>${esc(e.text)}</blockquote>${provHTML(e)}<p class="prov">Kept ${day(e.at)}</p><div class="acts"><button data-copy>Copy</button>${e.kind==='wikipedia'?'<button data-ctx>Read in context</button>':''}<button data-del>Remove</button></div></div>`).join('')||(q?'<p class="empty">Nothing matches.</p>':'');
+}
+$('#cpq').oninput=renderCp;
+$('#cpCopyAll').onclick=()=>copy(S.cp.map(asText).join('\n\n'));
+$('#cpList').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=b.closest('.entry').dataset.id,i=S.cp.findIndex(x=>x.id===id),x=S.cp[i];if(!x)return;
+  if('copy' in b.dataset)copy(asText(x));
+  else if('ctx' in b.dataset)openOverlay(x.page,null,x.text);
+  else if('del' in b.dataset){S.cp.splice(i,1);save('cp',S.cp);renderCp();refreshDailyButtons();updateQuill();toast('Removed from your commonplace',()=>{S.cp.splice(i,0,x);save('cp',S.cp);renderCp();refreshDailyButtons()})}
+};
+$('#ownForm').onsubmit=e=>{
+  e.preventDefault();const text=$('#ownText').value.trim();if(!text)return;
+  addCp({text,kind:'own',src:$('#ownSrc').value.trim()});$('#ownText').value='';$('#ownSrc').value='';toast('Added to your commonplace');
+};
+if(load('seen','')!==todayKey())document.querySelector('[data-tab=commonplace]').classList.add('dot');
+
+/* ---------- journal: a diary of what caught your interest ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const dk=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const fromDk=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+const longDay=k=>fromDk(k).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+S.journal=load('journal',[]);
+const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)"'”’]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/,'').slice(0,48)}${u.length>56?'…':''}</a>`).replace(/\n/g,'<br>');
+// everything that happened on each day: your notes plus what the encyclopedia saw you do
+function days(){
+  const D={},g=k=>D[k]??={k,notes:[],read:[],kept:[],holes:[],whims:[],votes:[]};
+  S.journal.forEach(n=>g(n.day).notes.push(n));
+  S.rlog.forEach(r=>g(r.d).read.push(r.t));
+  S.cp.forEach(e=>g(dk(e.at)).kept.push(e));
+  S.trails.forEach(h=>h.path?.length>2&&g(dk(h.at)).holes.push(h));
+  S.whims.forEach(w=>w.src!=='journal'&&g(dk(w.at)).whims.push(w));
+  Object.values(S.votes).forEach(v=>v.v>0&&g(dk(v.ts)).votes.push(v.title));
+  return D;
+}
+let calMonth=null;
+function renderCal(D){
+  const now=new Date();calMonth??=new Date(now.getFullYear(),now.getMonth(),1);
+  const y=calMonth.getFullYear(),m=calMonth.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),today=dk(Date.now());
+  let cells='';for(let i=0;i<first;i++)cells+='<span></span>';
+  for(let d=1;d<=n;d++){const k=`${y}-${pad(m+1)}-${pad(d)}`,x=D[k],c=x?.notes.length?'n':x?'a':'';
+    cells+=`<button type="button" data-k="${k}" class="${c}${k===today?' t':''}" ${x?'':'disabled'} aria-label="${longDay(k)}">${d}</button>`}
+  $('#cal').innerHTML=`<div class="calh"><button type="button" class="ib" data-m="-1" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${calMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button type="button" class="ib" data-m="1" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="calg">${['M','T','W','T','F','S','S'].map(x=>`<i>${x}</i>`).join('')}${cells}</div><p class="calk"><span class="n"></span> your notes <span class="a"></span> reading only</p>`;
+}
+$('#cal').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+ +b.dataset.m,1);renderCal(days())}
+  else if(b.dataset.k)jumpTo(b.dataset.k)};
+function dayHTML(x){
+  const list=(a,n=6)=>a.slice(0,n).map(t=>`<button type="button" data-open="${esc(t)}">${esc(t)}</button>`).join(', ')+(a.length>n?` and ${a.length-n} more`:'');
+  const uniq=[...new Set(x.read)];
+  const auto=[
+    uniq.length&&`<p><b>Read</b> ${list(uniq)}</p>`,
+    x.holes.length&&`<p><b>Rabbit hole${x.holes.length>1?'s':''}</b> ${x.holes.slice(0,3).map(h=>h.path.map(esc).join(' → ')).join('; ')}</p>`,
+    x.whims.length&&`<p><b>Curious about</b> ${x.whims.map(w=>esc(w.text)).join(' · ')}</p>`,
+    x.kept.length&&`<p><b>Kept</b> ${x.kept.slice(0,3).map(e=>'“'+esc(e.text.length>140?e.text.slice(0,140)+'…':e.text)+'”').join(' ')}</p>`,
+    x.votes.length&&`<p><b>Liked</b> ${list(x.votes,4)}</p>`].filter(Boolean).join('');
+  return `<section class="day" id="d-${x.k}"><h3>${longDay(x.k)}</h3>
+    ${x.notes.sort((a,b)=>a.at-b.at).map(n=>`<div class="jn" data-id="${esc(n.id)}"><p>${linkify(n.text)}</p><small>${new Date(n.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})} · <button type="button" data-edit>Edit</button> · <button type="button" data-del>Delete</button></small></div>`).join('')}
+    ${auto?`<div class="auto">${auto}</div>`:''}</section>`;
+}
+function renderJournal(){
+  const D=days(),q=$('#jq').value.trim().toLowerCase();
+  renderCal(D);
+  // on this day: a month, a year, and further back
+  const now=new Date(),back=[];
+  const md=(y,m,d)=>dk(new Date(y,m,d,12));
+  const mAgo=md(now.getFullYear(),now.getMonth()-1,now.getDate());if(D[mAgo]?.notes.length||D[mAgo]?.read.length)back.push(['A month ago',mAgo]);
+  for(let i=1;i<=10;i++){const k=md(now.getFullYear()-i,now.getMonth(),now.getDate());if(D[k])back.push([i===1?'A year ago today':`${i} years ago today`,k])}
+  $('#otd').innerHTML=back.length?back.map(([l,k])=>{const x=D[k];const peek=x.notes[0]?.text||(x.read.length?'Read '+[...new Set(x.read)].slice(0,3).join(', '):x.whims[0]?.text||'');return `<button type="button" class="otd" data-k="${k}"><b>${l}</b><span>${esc(peek.length>160?peek.slice(0,160)+'…':peek)}</span></button>`}).join(''):'<p class="empty">A year from now, today’s entry will reappear here.</p>';
+  let ks=Object.keys(D).sort().reverse();
+  if(q)ks=ks.filter(k=>{const x=D[k];return [...x.notes.map(n=>n.text),...x.read,...x.whims.map(w=>w.text),...x.kept.map(e=>e.text)].join(' ').toLowerCase().includes(q)});
+  let month='',html='';
+  for(const k of ks){const mm=fromDk(k).toLocaleDateString(undefined,{month:'long',year:'numeric'});if(mm!==month){month=mm;html+=`<h2 class="mon">${mm}</h2>`}html+=dayHTML(D[k])}
+  $('#jlist').innerHTML=html||`<p class="empty">${q?'Nothing matches.':'Your first entry will start the diary.'}</p>`;
+  const nn=S.journal.length,nd=new Set(S.journal.map(n=>n.day)).size;
+  $('#jstat').textContent=nn?`${nn} note${nn>1?'s':''} across ${nd} day${nd>1?'s':''}, kept in this browser only.`:'';
+}
+function jumpTo(k){
+  $('#jq').value='';renderJournal();
+  let el=$('#d-'+k);
+  if(!el){const ks=[...document.querySelectorAll('.day')].map(d=>d.id.slice(2)).filter(x=>x<=k);el=ks.length?$('#d-'+ks[0]):null}
+  if(!el){toast('Nothing that far back yet');return}
+  el.scrollIntoView({block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+}
+$('#otd').onclick=e=>{const b=e.target.closest('[data-k]');b&&jumpTo(b.dataset.k)};
+$('#jdate').max=dk(Date.now());
+$('#jform').onsubmit=e=>{
+  e.preventDefault();const text=$('#jtext').value.trim();if(!text)return;
+  const day=$('#jdate').value||dk(Date.now()),at=day===dk(Date.now())?Date.now():fromDk(day).getTime();
+  S.journal.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),day,at,text});save('journal',S.journal);
+  if($('#jsteer').checked){const ts=terms(text);if(ts.length){S.whims.push({text,terms:ts,at:Date.now(),src:'journal'});save('whims',S.whims);renderChips();resetFeed()}}
+  $('#jtext').value='';$('#jdate').value=dk(Date.now());renderJournal();toast('Added to your journal');
+};
+$('#jq').oninput=renderJournal;
+$('#jlist').onclick=e=>{
+  const o=e.target.closest('[data-open]');if(o){openOverlay(o.dataset.open);return}
+  const b=e.target.closest('button');if(!b)return;const box=b.closest('.jn');if(!box)return;
+  const i=S.journal.findIndex(n=>n.id===box.dataset.id),n=S.journal[i];if(!n)return;
+  if('del' in b.dataset){S.journal.splice(i,1);save('journal',S.journal);renderJournal();toast('Note deleted',()=>{S.journal.splice(i,0,n);save('journal',S.journal);renderJournal()})}
+  else if('edit' in b.dataset){
+    box.innerHTML=`<textarea class="jedit"></textarea><div class="acts"><button type="button" class="pri" data-save>Save</button><button type="button" data-cancel>Cancel</button></div>`;
+    const ta=box.querySelector('textarea');ta.value=n.text;ta.focus();
+  }
+  else if('save' in b.dataset){const v=box.querySelector('textarea').value.trim();if(v){n.text=v;save('journal',S.journal)}renderJournal()}
+  else if('cancel' in b.dataset)renderJournal();
+};
+$('#jcopy').onclick=()=>copy(S.journal.slice().sort((a,b)=>a.at-b.at).map(n=>`${longDay(n.day)}\n${n.text}`).join('\n\n'));
+// backups: a file holding everything, so years of diary don't depend on one browser
+$('#jbackup').onclick=()=>{
+  const data={app:'sarahs-encyclopedia',version:1,saved:new Date().toISOString(),data:{}};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('se.'))data.data[k]=localStorage.getItem(k)}}catch{}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.download=`sarahs-encyclopedia-backup-${dk(Date.now())}.json`;document.body.append(a);a.click();a.remove();
+  save('lastBackup',Date.now());renderBackupNote();
+};
+let restoreData=null;
+$('#jrestoreFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='sarahs-encyclopedia'||!j.data)throw 0;restoreData=j;
+    $('#jrestoreMsg').innerHTML=`Backup from ${esc(new Date(j.saved).toLocaleDateString())}. Restoring replaces everything in this browser. <button type="button" class="danger" id="jrestoreGo">Replace with this backup</button>`;
+    $('#jrestoreGo').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('se.')).forEach(k=>localStorage.removeItem(k));for(const [k,v] of Object.entries(restoreData.data))if(k.startsWith('se.'))localStorage.setItem(k,v)}catch{toast('Couldn’t restore here');return}location.reload()};
+  }catch{$('#jrestoreMsg').textContent='That file isn’t a backup from this app.'}
+};
+function renderBackupNote(){const t=load('lastBackup',0);$('#jbnote').textContent=t?`Last backup: ${day(t)}.`:'No backup yet. Everything lives in this browser until you make one.'}
+function openJournal(){if(!$('#jdate').value)$('#jdate').value=dk(Date.now());renderJournal();renderBackupNote()}
+/* ---------- start ---------- */
+renderChips();updateNote();
+setTab(load('tab','surprise'));
+surprise();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
