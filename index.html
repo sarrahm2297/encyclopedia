@@ -272,12 +272,18 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 #jrestoreMsg .danger{margin:10px 0 0;display:block}
 
+/* notebook switch */
+.seg{display:grid;grid-template-columns:1fr 1fr;margin:16px 0 4px;border:1px solid var(--brass);border-radius:24px;overflow:hidden}
+.seg button{height:44px;font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600;color:var(--brass)}
+.seg button[aria-selected=true]{background:var(--brass);color:var(--bg)}
+#nbCp .note:first-child,#jstat{margin-top:12px}
+
 /* quick links */
 .qnav{position:sticky;top:calc(57px + env(safe-area-inset-top));z-index:9;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*max(18px,env(safe-area-inset-left))) 0;padding:8px max(18px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .qnav::-webkit-scrollbar{display:none}
 .qnav a{flex:none;display:inline-flex;align-items:center;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;font-size:16px;color:var(--ink);text-decoration:none;white-space:nowrap}
 .qnav a:hover{border-color:var(--brass);color:var(--brass)}
-#tab-commonplace>[id],#tab-journal>[id],#jq,#otdBox,#cal,#tab-journal .jgrid>[id],.book{scroll-margin-top:130px}
+#tab-daily>[id],#nbJournal>[id],#jq,#otdBox,#cal,#tab-journal .jgrid>[id],.book{scroll-margin-top:130px}
 .toc{margin:0 0 26px;border:1px solid var(--line);background:var(--bg2);padding:0 14px}
 .toc summary{cursor:pointer;padding:10px 0;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;color:var(--brass)}
 .toc ol{margin:0 0 12px;padding-left:1.4em;font-size:17px;line-height:1.5}
@@ -325,37 +331,26 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
     <div class="feed" id="feed"></div>
     <div id="sentinel">Searching the stacks…</div>
   </section>
-  <section id="tab-commonplace" hidden>
+  <section id="tab-daily" hidden>
     <div class="cph">
       <h2 id="cpDate">Today</h2>
-      <p class="note">Every line here is copied word for word from Wikipedia or Wikiquote, with the source they cite. Nothing is written by AI.</p>
+      <p class="note">Today’s finds. Every line is copied word for word from Wikipedia or Wikiquote, with the source they cite. Nothing is written by AI.</p>
     </div>
     <nav class="qnav" aria-label="Jump to">
-      <a href="#dFact">Fact</a><a href="#dQuote">Quote</a><a href="#dLink">Bedfellows</a><a href="#cpBook">Your commonplace</a>
+      <a href="#dFact">Fact</a><a href="#dQuote">Quote</a><a href="#dLink">Bedfellows</a>
     </nav>
     <div class="daily" id="dFact"></div>
     <div class="daily" id="dQuote"></div>
     <div class="daily" id="dLink"></div>
-    <div class="book" id="cpBook">
-      <h3>Your commonplace</h3>
-      <p class="note" id="cpCount"></p>
-      <details class="add"><summary>Add your own (a lyric, a book, anything)</summary>
-        <form class="own" id="ownForm">
-          <textarea id="ownText" placeholder="The words, exactly as written"></textarea>
-          <input id="ownSrc" placeholder="Source: author, work, page or track">
-          <button class="go" type="submit">Add to commonplace</button>
-        </form>
-      </details>
-      <input id="cpq" type="search" placeholder="Search your commonplace…" autocomplete="off">
-      <div id="cpList"></div>
-      <div class="acts"><button type="button" id="cpCopyAll">Copy all as text</button></div>
-    </div>
   </section>
   <section id="tab-journal" hidden>
-    <div class="cph">
-      <h2>Journal</h2>
-      <p class="note" id="jstat"></p>
+    <div class="cph"><h2>Notebook</h2></div>
+    <div class="seg" role="tablist" aria-label="Notebook">
+      <button type="button" role="tab" data-seg="journal" aria-selected="true">Journal</button>
+      <button type="button" role="tab" data-seg="cp" aria-selected="false">Commonplace</button>
     </div>
+    <div id="nbJournal">
+      <p class="note" id="jstat"></p>
     <nav class="qnav" aria-label="Jump to">
       <a href="#jform">Write</a><a href="#otdBox">On this day</a><a href="#cal">Calendar</a><a href="#jq">Your entries</a><a href="#keepsafe">Backups</a>
     </nav>
@@ -384,6 +379,23 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
       </div>
       <p class="note" id="jrestoreMsg"></p>
     </div>
+    </div>
+    <div id="nbCp" hidden>
+    <div class="book" id="cpBook">
+      
+      <p class="note" id="cpCount"></p>
+      <details class="add"><summary>Add your own (a lyric, a book, anything)</summary>
+        <form class="own" id="ownForm">
+          <textarea id="ownText" placeholder="The words, exactly as written"></textarea>
+          <input id="ownSrc" placeholder="Source: author, work, page or track">
+          <button class="go" type="submit">Add to commonplace</button>
+        </form>
+      </details>
+      <input id="cpq" type="search" placeholder="Search your commonplace…" autocomplete="off">
+      <div id="cpList"></div>
+      <div class="acts"><button type="button" id="cpCopyAll">Copy all as text</button></div>
+    </div>
+    </div>
   </section>
 </main>
 
@@ -397,8 +409,8 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 <nav class="tabs" role="tablist">
   <button role="tab" data-tab="surprise" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg><span>Surprise me</span></button>
   <button role="tab" data-tab="foryou" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 20V5h3v15M7 20V7h3v13M12 20l2-14 3 .5-2 14z"/><path d="M3 20h18"/></svg><span>For you</span></button>
-  <button role="tab" data-tab="commonplace" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M20 3C12 4 7 9 5 17l-1 4M20 3c-1 6-5 10-11 11M8 13h5"/></svg><span>Commonplace</span></button>
-  <button role="tab" data-tab="journal" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Journal</span></button>
+  <button role="tab" data-tab="daily" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9"/><path d="M10 18h4" /></svg><span>Daily</span></button>
+  <button role="tab" data-tab="journal" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Notebook</span></button>
 </nav>
 
 <div class="overlay" id="overlay" hidden>
@@ -555,9 +567,9 @@ function syncBars(t,optim){
   }
 }
 let toastTimer;
-function toast(msg,undo){
+function toast(msg,undo,label='Undo'){
   document.querySelector('.toast')?.remove();clearTimeout(toastTimer);
-  const t=document.createElement('div');t.className='toast';t.innerHTML=`<span></span>${undo?'<button>Undo</button>':''}`;
+  const t=document.createElement('div');t.className='toast';t.innerHTML=`<span></span>${undo?'<button></button>':''}`;if(undo)t.querySelector('button').textContent=label;
   t.querySelector('span').textContent=msg;
   if(undo)t.querySelector('button').onclick=()=>{undo();t.remove()};
   document.body.append(t);toastTimer=setTimeout(()=>t.remove(),4000);
@@ -872,9 +884,10 @@ addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 /* ---------- tabs ---------- */
 function setTab(name){
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tab===name);
-  for(const t of ['surprise','foryou','commonplace','journal'])$('#tab-'+t).hidden=name!==t;$('#sbar').hidden=name!=='surprise';
+  if(name==='commonplace')name='daily';
+  for(const t of ['surprise','foryou','daily','journal'])$('#tab-'+t).hidden=name!==t;$('#sbar').hidden=name!=='surprise';
   save('tab',name);scrollTo(0,0);
-  if(name==='commonplace')openCommonplace();if(name==='journal')openJournal();
+  if(name==='daily')openCommonplace();if(name==='journal')setSeg(load('nbseg','journal'));
   if(name==='foryou'&&!feedStarted){feedStarted=true;io.observe(sentinel);more()}
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');b&&setTab(b.dataset.tab)};
@@ -1034,14 +1047,14 @@ $('#pickSave').onclick=()=>{
   pk.close();if(!ch.length)return;
   const groups=[];for(const x of ch){const g=groups[groups.length-1];if(g&&x.seq!=null&&g[g.length-1].seq===x.seq-1)g.push(x);else groups.push([x])}
   groups.forEach(g=>addCp(fromArt(pickRd._art,g.map(x=>x.t).join(' '),g.flatMap(x=>x.cites))));
-  toast(groups.length>1?`Added ${groups.length} entries to your commonplace`:'Added to your commonplace');
+  toast(groups.length>1?`Added ${groups.length} entries to your commonplace`:'Added to your commonplace',viewCp,'View');
 };
 for(const [bar,rd] of [['#sbar',sr],['#obar',or]]){
   const q=$(bar+' .q');let held=null;
   q.addEventListener('pointerdown',()=>{held=grabSel(rd)});
   q.onclick=()=>{
     if(!rd._art)return;const r=held||grabSel(rd);held=null;
-    if(r){const e=selEntry(rd,r);if(e.text.length>2){addCp(e);getSelection()?.removeAllRanges();selCache=null;toast('Added to your commonplace');return}}
+    if(r){const e=selEntry(rd,r);if(e.text.length>2){addCp(e);getSelection()?.removeAllRanges();selCache=null;toast('Added to your commonplace',viewCp,'View');return}}
     openPicker(rd,false);
   };
 }
@@ -1205,12 +1218,11 @@ function openCommonplace(){
   const k=todayKey();if(S.daily.date!==k){S.daily={date:k};save('daily',S.daily)}
   $('#cpDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
   for(const key in DAILY)S.daily[key]?renderDaily(key):fill(key);
-  save('seen',k);document.querySelector('[data-tab=commonplace]').classList.remove('dot');
-  renderCp();
-}
-$('#tab-commonplace').addEventListener('click',e=>{
+  save('seen',k);document.querySelector('[data-tab=daily]').classList.remove('dot');
+  }
+$('#tab-daily').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.keep){const x=S.daily[b.dataset.keep];if(x&&!inCp(x.text)){addCp(x);toast('Added to your commonplace')}}
+  if(b.dataset.keep){const x=S.daily[b.dataset.keep];if(x&&!inCp(x.text)){addCp(x);toast('Added to your commonplace',viewCp,'View')}}
   else if(b.dataset.again)fill(b.dataset.again);
   else if('follow' in b.dataset){const x=S.daily.link;x&&openOverlay(x.to,x.page)}
   else if(b.dataset.ctx==='fact'){const x=S.daily.fact;x&&openOverlay(x.page,null,x.text)}
@@ -1244,7 +1256,7 @@ $('#ownForm').onsubmit=e=>{
   e.preventDefault();const text=$('#ownText').value.trim();if(!text)return;
   addCp({text,kind:'own',src:$('#ownSrc').value.trim()});$('#ownText').value='';$('#ownSrc').value='';toast('Added to your commonplace');
 };
-if(load('seen','')!==todayKey())document.querySelector('[data-tab=commonplace]').classList.add('dot');
+if(load('seen','')!==todayKey())document.querySelector('[data-tab=daily]').classList.add('dot');
 
 /* ---------- journal: a diary of what caught your interest ---------- */
 const pad=n=>String(n).padStart(2,'0');
@@ -1366,6 +1378,14 @@ document.addEventListener('click',e=>{
   const t=a.closest('.toc')?a.closest('.rd').querySelector(`[data-toc="${a.dataset.k}"]`):document.querySelector(a.getAttribute('href'));
   t?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 });
+function setSeg(n){
+  for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-selected',b.dataset.seg===n);
+  $('#nbJournal').hidden=n!=='journal';$('#nbCp').hidden=n!=='cp';save('nbseg',n);scrollTo(0,0);
+  if(n==='cp')renderCp();else openJournal();
+}
+document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-seg]');b&&setSeg(b.dataset.seg)};
+const viewCp=()=>{closeAllForView();setTab('journal');setSeg('cp')};
+function closeAllForView(){document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(!ov.hidden){const n=history.state?.se||0;closeOverlay();if(n)history.go(-n)}}
 /* ---------- start ---------- */
 renderChips();updateNote();
 setTab(load('tab','surprise'));
