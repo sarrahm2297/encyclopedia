@@ -467,7 +467,7 @@ async function getCats(t){
   return (j.query?.pages?.[0]?.categories||[]).map(c=>c.title.replace(/^Category:/,'')).filter(c=>!JUNK.test(c)).slice(0,15);
 }
 const enc=t=>encodeURIComponent(t.replace(/ /g,'_'));
-const BORING=/^(List|Lists|Index|Outline|Glossary|Timeline) of|\(disambiguation\)|^\d{1,4}$|^(January|February|March|April|May|June|July|August|September|October|November|December) \d/;
+const BORING=/^(Lists|Index|Outline|Glossary) of|^List of (minor planets|.*\b(stations|postcodes|ZIP codes|census|municipalities|townlands|villages|parishes|electoral|constituencies|asteroids|stars|galaxies|songs recorded|episodes|awards and nominations|compositions|people from|alumni)\b)|\(disambiguation\)|^\d{1,4}$|^(January|February|March|April|May|June|July|August|September|October|November|December) \d/;
 
 /* ---------- curiosities (free-text interests) ---------- */
 const STOP=new Set(("i im i'm ive i've me my mine we our us you your a an the and or but nor of in on at to for with about from into onto by as is are was were be been being am it its it's this that these those there here really very so just also too some any all more most much many lot lots bit little today tonight lately recently currently right now at the moment kind sort stuff things thing interested interesting curious curiosity wondering wonder want wanna like love loving know knowing learn learning read reading how why what when where who which whether maybe perhaps think thinking thought feel feeling have has had do does did doing get got getting something anything everything else other again mostly especially obsessed obsession into fascinated fascinating keen can could would should will might must quite pretty super random keep keeps kept make makes made use used uses go goes went come came look looking find found see seen been lately learnt learned watched watching saw heard listening").split(' '));
@@ -860,10 +860,15 @@ async function runSearch(){
   const q=$('#q').value.trim(),n=++sq,res=$('#results');
   if(!q){res.innerHTML='';return}
   try{
-    const j=await api({action:'opensearch',search:q,limit:12,namespace:0});
-    const titles=j[1]||[];const cs=await fromTitles(titles);if(n!==sq)return;
-    cs.sort((a,b)=>titles.indexOf(a.title)-titles.indexOf(b.title));
-    res.innerHTML=cs.length?cs.map(c=>card({...c,why:c.desc})).join(''):'<p class="empty">Nothing on these shelves by that name.</p>';
+    // title matches (like an index) plus a full-text search inside articles, as Wikipedia's own search does
+    const [os,full]=await Promise.allSettled([
+      api({action:'opensearch',search:q,limit:6,namespace:0}).then(j=>fromTitles(j[1]||[]).then(cs=>cs.sort((a,b)=>(j[1]||[]).indexOf(a.title)-(j[1]||[]).indexOf(b.title)))),
+      fromSearch(q,0,20)]);
+    if(n!==sq)return;
+    if(os.status==='rejected'&&full.status==='rejected')throw Error();
+    const seen=new Set(),cs=[];
+    for(const c of [...(os.value||[]).slice(0,3),...(full.value||[]),...(os.value||[]).slice(3)])if(!seen.has(c.title)){seen.add(c.title);cs.push(c)}
+    res.innerHTML=cs.length?cs.slice(0,20).map(c=>card({...c,why:c.desc})).join(''):'<p class="empty">Nothing on these shelves by that name.</p>';
   }catch{if(n===sq)res.innerHTML='<p class="empty">The catalogue is out of reach just now.</p>'}
 }
 $('#q').oninput=()=>{clearTimeout(st);st=setTimeout(runSearch,280)};
