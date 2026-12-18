@@ -1,6 +1,6 @@
 {
-  "name": "Sarah's Encyclopedia",
-  "short_name": "Encyclopedia",
+  "name": "Ex Libris",
+  "short_name": "Ex Libris",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14100d">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Sarah's Encyclopedia</title>
+<title>Ex Libris</title>
 <meta name="claude:search" content="A personal Wikipedia reader and learning journal styled like a candlelit dark-academia library. Read random articles, vote, scroll a For You feed shaped by votes and daily curiosities, save cited lines to a commonplace book, and keep a dated diary of what caught your interest.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Encyclopedia">
+<meta name="apple-mobile-web-app-title" content="Ex Libris">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -285,7 +285,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 <body>
 <header class="top">
   <button class="ib" id="statsBtn" aria-label="Your reading ledger"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg></button>
-  <h1 class="brand">Sarah's <b>Encyclopedia</b></h1>
+  <h1 class="brand">Ex <b>Libris</b></h1>
   <div class="r">
     <button class="ib" id="themeBtn" aria-label="Switch between candlelight and daylight"><svg viewBox="0 0 24 24"><path d="M12 3c2 2.4 2 4 0 5.5C10 7 10 5.4 12 3z"/><rect x="9" y="10.5" width="6" height="10" rx="1"/><path d="M7 21h10"/></svg></button>
     <button class="ib" id="searchBtn" aria-label="Search the encyclopedia"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
@@ -1296,16 +1296,16 @@ $('#jlist').onclick=e=>{
 $('#jcopy').onclick=()=>copy(S.journal.slice().sort((a,b)=>a.at-b.at).map(n=>`${longDay(n.day)}\n${n.text}`).join('\n\n'));
 // backups: a file holding everything, so years of diary don't depend on one browser
 $('#jbackup').onclick=()=>{
-  const data={app:'sarahs-encyclopedia',version:1,saved:new Date().toISOString(),data:{}};
+  const data={app:'ex-libris',version:1,saved:new Date().toISOString(),data:{}};
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('se.'))data.data[k]=localStorage.getItem(k)}}catch{}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  a.download=`sarahs-encyclopedia-backup-${dk(Date.now())}.json`;document.body.append(a);a.click();a.remove();
+  a.download=`ex-libris-backup-${dk(Date.now())}.json`;document.body.append(a);a.click();a.remove();
   save('lastBackup',Date.now());renderBackupNote();
 };
 let restoreData=null;
 $('#jrestoreFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const j=JSON.parse(await f.text());if(j.app!=='sarahs-encyclopedia'||!j.data)throw 0;restoreData=j;
+  try{const j=JSON.parse(await f.text());if(!['ex-libris','sarahs-encyclopedia'].includes(j.app)||!j.data)throw 0;restoreData=j;
     $('#jrestoreMsg').innerHTML=`Backup from ${esc(new Date(j.saved).toLocaleDateString())}. Restoring replaces everything in this browser. <button type="button" class="danger" id="jrestoreGo">Replace with this backup</button>`;
     $('#jrestoreGo').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('se.')).forEach(k=>localStorage.removeItem(k));for(const [k,v] of Object.entries(restoreData.data))if(k.startsWith('se.'))localStorage.setItem(k,v)}catch{toast('Couldn’t restore here');return}location.reload()};
   }catch{$('#jrestoreMsg').textContent='That file isn’t a backup from this app.'}
