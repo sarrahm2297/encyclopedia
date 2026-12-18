@@ -639,7 +639,7 @@ async function fetchArticle(title,pre){
 const permalink=(t,rev)=>rev?`${W}/w/index.php?title=${enc(t)}&oldid=${rev}`:`${W}/wiki/${enc(t)}`;
 
 async function readInto(el,title,{go,pre,hl}={}){
-  el._art=null;el.innerHTML='<p class="wait">Taking it down from the shelf…</p>';
+  el._art=null;el._secs=0;el._counted=false;el.innerHTML='<p class="wait">Taking it down from the shelf…</p>';
   const a=await fetchArticle(title,pre);
   const real=a.title;
   el.innerHTML=`${a.hero?`<figure class="hero"><img alt=""></figure>`:''}
@@ -664,7 +664,6 @@ async function readInto(el,title,{go,pre,hl}={}){
      const li=x=>`<li><a href="#" data-k="${x.i}">${esc(x.t)}</a>${x.kids.length?`<ol>${x.kids.map(li).join('')}</ol>`:''}</li>`;
      const html=top.map(li).join('');
      const t=el.querySelector('.toc');t.querySelector('ol').innerHTML=html;t.hidden=false}}
-  markRead(real);
   const nextThread=threadFrom(el);
   el.querySelector('.thr p').textContent=nextThread?'Wander on to “'+nextThread+'”':'Wander somewhere connected';
   el.querySelector('.thr').onclick=()=>{const t=threadFrom(el)||nextThread;t&&go(t)};
@@ -1049,9 +1048,17 @@ for(const [bar,rd] of [['#sbar',sr],['#obar',or]]){
 
 // how far each article has been read, so the daily fact can come from the parts you skipped
 let depthT=0,raf=0;
+// a page only counts as read after this many seconds on screen (time with the app in the background doesn't count)
+const READ_SECS=10;
+const activeReader=()=>!ov.hidden?or:!$('#tab-surprise').hidden?sr:null;
+setInterval(()=>{
+  const rd=activeReader();if(!rd?._art||rd._counted||document.visibilityState!=='visible')return;
+  if(++rd._secs>=READ_SECS){rd._counted=true;markRead(rd._art.title);trackDepth()}
+},1000);
 function trackDepth(){
   const rd=!ov.hidden?or:!$('#tab-surprise').hidden?sr:null;if(!rd?._art)return;
   const b=rd.querySelector('.body');if(!b)return;const r=b.getBoundingClientRect();if(!r.height)return;
+  if(!rd._counted)return; // glances under the read threshold leave no trace
   const f=Math.max(0,Math.min(1,(innerHeight-r.top)/r.height)),t=rd._art.title,d=S.depth[t];
   if(!d||f>d.f+.03){
     S.depth[t]={f:Math.max(f,d?.f||0),at:Date.now()};clearTimeout(depthT);
