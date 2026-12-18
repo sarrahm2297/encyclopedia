@@ -456,7 +456,7 @@ async function api(p){
   for(const [k,v] of Object.entries({action:'query',format:'json',formatversion:2,origin:'*',...p}))u.searchParams.set(k,v);
   const r=await fetch(u);if(!r.ok)throw Error('HTTP '+r.status);return r.json();
 }
-const PROPS={prop:'pageimages|extracts|description',exintro:1,explaintext:1,exsentences:2,exlimit:20,piprop:'thumbnail',pithumbsize:640,redirects:1};
+const PROPS={prop:'pageimages|extracts|description',exintro:1,explaintext:1,exsentences:2,exlimit:20,piprop:'thumbnail',pithumbsize:500,redirects:1};
 const toCards=j=>(j.query?.pages||[]).filter(p=>!p.missing&&p.ns===0).sort((a,b)=>(a.index??0)-(b.index??0)).map(p=>({title:p.title,extract:p.extract||p.description||'',thumb:p.thumbnail?.source||'',desc:p.description||''}));
 const fromSearch=async(q,off=0,n=20)=>toCards(await api({...PROPS,generator:'search',gsrsearch:q,gsrlimit:n,gsroffset:off,gsrnamespace:0}));
 const fromRandom=async n=>toCards(await api({...PROPS,generator:'random',grnnamespace:0,grnlimit:n}));
@@ -606,9 +606,11 @@ async function fetchArticle(title,pre){
       pre?Promise.resolve(pre):fetch(W+'/api/rest_v1/page/summary/'+enc(key)).then(r=>r.ok?r.json():null).catch(()=>null),
       fetch(W+'/api/rest_v1/page/mobile-html/'+enc(key)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()})
     ]);
-    let hero=sum?.thumbnail?.source||'';if(hero)hero=hero.replace(/\/(\d+)px-/,(m,n)=>+n<800?'/800px-':m);
+    // Wikimedia only serves certain thumbnail widths, and never one wider than the original: ask for 960px only when the original is that big, and keep the plain thumbnail as a fallback
+    const small=sum?.thumbnail?.source||'',ow=sum?.originalimage?.width||0;
+    let hero=small&&ow>=960&&!/\.svg/i.test(small)?small.replace(/\/(\d+)px-/,'/960px-'):small;
     const {body,cites}=cleanArticle(html,hero?fileOf(hero):'');
-    return {title:sum?.title||title,desc:sum?.description||'',thumb:sum?.thumbnail?.source||'',hero,rev:sum?.revision||'',body,cites};
+    return {title:sum?.title||title,desc:sum?.description||'',thumb:small,hero,heroSmall:small,rev:sum?.revision||'',body,cites};
   })();
   artCache.set(key,p);if(artCache.size>12)artCache.delete(artCache.keys().next().value);
   p.catch(()=>artCache.delete(key));
@@ -630,7 +632,7 @@ async function readInto(el,title,{go,pre,hl}={}){
       <h4>Shelved nearby</h4><div class="rel"><p class="empty">Looking along the shelf…</p></div>
       <a class="wiki" target="_blank" rel="noopener">Read this page on Wikipedia</a>
     </div>`;
-  if(a.hero)el.querySelector('.hero img').src=a.hero;
+  if(a.hero){const im=el.querySelector('.hero img');if(a.heroSmall&&a.heroSmall!==a.hero)im.dataset.fb=a.heroSmall;im.src=a.hero}
   el.querySelector('.ttl').textContent=real;
   if(a.desc)el.querySelector('.dsc').textContent=a.desc;
   el.querySelector('.wiki').href=W+'/wiki/'+enc(real);
@@ -1312,6 +1314,13 @@ $('#jrestoreFile').onchange=async e=>{
 };
 function renderBackupNote(){const t=load('lastBackup',0);$('#jbnote').textContent=t?`Last backup: ${day(t)}.`:'No backup yet. Everything lives in this browser until you make one.'}
 function openJournal(){if(!$('#jdate').value)$('#jdate').value=dk(Date.now());renderJournal();renderBackupNote()}
+addEventListener('error',e=>{
+  const im=e.target;if(im?.tagName!=='IMG')return;
+  if(im.dataset.fb){const f=im.dataset.fb;delete im.dataset.fb;im.src=f;return}
+  const fig=im.closest('.hero');if(fig){fig.remove();return}
+  if(im.closest('.card,.mini,.vr')){const d=document.createElement('div');d.className='noimg';d.textContent=(im.closest('[data-t],[data-open]')?.dataset.t||im.closest('[data-open]')?.dataset.open||'·')[0];im.replaceWith(d);return}
+  (im.closest('figure,.thumb')||im).remove();
+},true);
 /* ---------- start ---------- */
 renderChips();updateNote();
 setTab(load('tab','surprise'));
