@@ -278,6 +278,10 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 .seg button[aria-selected=true]{background:var(--brass);color:var(--bg)}
 #nbCp .note:first-child,#jstat{margin-top:12px}
 
+.tidy{margin-left:6px;padding:4px 10px;border:1px solid var(--line);border-radius:14px;font-size:14px;color:var(--brass);text-decoration:none!important}
+.ur{display:inline-flex;align-items:center;gap:2px;margin:2px 6px 2px 0;padding:0 2px 0 10px;border:1px solid var(--line);border-radius:16px;color:var(--ink)}
+.ur button{width:32px;height:32px;font-size:18px;color:var(--ox);text-decoration:none!important}
+
 /* quick links */
 .qnav{position:sticky;top:calc(57px + env(safe-area-inset-top));z-index:9;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*max(18px,env(safe-area-inset-left))) 0;padding:8px max(18px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .qnav::-webkit-scrollbar{display:none}
@@ -651,7 +655,7 @@ async function fetchArticle(title,pre){
 const permalink=(t,rev)=>rev?`${W}/w/index.php?title=${enc(t)}&oldid=${rev}`:`${W}/wiki/${enc(t)}`;
 
 async function readInto(el,title,{go,pre,hl}={}){
-  el._art=null;el._secs=0;el._counted=false;el.innerHTML='<p class="wait">Taking it down from the shelf…</p>';
+  el._art=null;el._secs=0;el._counted=false;el._seen=0;el.innerHTML='<p class="wait">Taking it down from the shelf…</p>';
   const a=await fetchArticle(title,pre);
   const real=a.title;
   el.innerHTML=`${a.hero?`<figure class="hero"><img alt=""></figure>`:''}
@@ -717,7 +721,7 @@ async function surprise(){
   }catch{sr.innerHTML='<div class="err">The library is out of reach just now.<button type="button">Try again</button></div>';sr.querySelector('button').onclick=surprise}
 }
 $('#nextBtn').onclick=surprise;
-$('#sbar .up').onclick=()=>surpriseCur&&castVote(surpriseCur.title,1,surpriseCur.thumb);
+$('#sbar .up').onclick=()=>{if(surpriseCur){castVote(surpriseCur.title,1,surpriseCur.thumb);countRead(sr)}};
 $('#sbar .dn').onclick=()=>surpriseCur&&castVote(surpriseCur.title,-1,surpriseCur.thumb);
 
 /* ---------- overlay reader with rabbit-hole trail ---------- */
@@ -755,7 +759,7 @@ function saveTrail(){
   rec.path=path.slice(-40);rec.at=Date.now();save('trails',S.trails);
 }
 $('#pullBtn').onclick=()=>{const t=threadFrom(or);if(t)go(t);else toast('No loose threads on this page.')};
-$('#obar .up').onclick=()=>overCur&&castVote(overCur.title,1,overCur.thumb);
+$('#obar .up').onclick=()=>{if(overCur){castVote(overCur.title,1,overCur.thumb);countRead(or)}};
 $('#obar .dn').onclick=()=>overCur&&castVote(overCur.title,-1,overCur.thumb);
 
 /* ---------- for you feed ---------- */
@@ -1046,7 +1050,7 @@ $('#pickSave').onclick=()=>{
   const ch=[...pk.querySelectorAll('input:checked')].map(i=>pickItems[+i.value]).sort((a,b)=>(a.seq??1e9)-(b.seq??1e9));
   pk.close();if(!ch.length)return;
   const groups=[];for(const x of ch){const g=groups[groups.length-1];if(g&&x.seq!=null&&g[g.length-1].seq===x.seq-1)g.push(x);else groups.push([x])}
-  groups.forEach(g=>addCp(fromArt(pickRd._art,g.map(x=>x.t).join(' '),g.flatMap(x=>x.cites))));
+  countRead(pickRd);groups.forEach(g=>addCp(fromArt(pickRd._art,g.map(x=>x.t).join(' '),g.flatMap(x=>x.cites))));
   toast(groups.length>1?`Added ${groups.length} entries to your commonplace`:'Added to your commonplace',viewCp,'View');
 };
 for(const [bar,rd] of [['#sbar',sr],['#obar',or]]){
@@ -1054,7 +1058,7 @@ for(const [bar,rd] of [['#sbar',sr],['#obar',or]]){
   q.addEventListener('pointerdown',()=>{held=grabSel(rd)});
   q.onclick=()=>{
     if(!rd._art)return;const r=held||grabSel(rd);held=null;
-    if(r){const e=selEntry(rd,r);if(e.text.length>2){addCp(e);getSelection()?.removeAllRanges();selCache=null;toast('Added to your commonplace',viewCp,'View');return}}
+    if(r){const e=selEntry(rd,r);if(e.text.length>2){addCp(e);countRead(rd);getSelection()?.removeAllRanges();selCache=null;toast('Added to your commonplace',viewCp,'View');return}}
     openPicker(rd,false);
   };
 }
@@ -1062,15 +1066,28 @@ for(const [bar,rd] of [['#sbar',sr],['#obar',or]]){
 // how far each article has been read, so the daily fact can come from the parts you skipped
 let depthT=0,raf=0;
 // a page only counts as read after this many seconds on screen (time with the app in the background doesn't count)
-const READ_SECS=10;
+// A page counts as read once you've actually engaged with it:
+//  - longer pages: 15s on screen AND scrolled down at least most of a screen
+//  - short pages that fit on about one screen: 25s on screen
+//  - or straight away if you like it or keep a line from it
+// Time with the app in the background doesn't count.
+const READ_SECS=15,SHORT_SECS=25,SCROLL_SCREENS=.8;
 const activeReader=()=>!ov.hidden?or:!$('#tab-surprise').hidden?sr:null;
+function measure(rd){
+  const b=rd.querySelector('.body');if(!b)return null;const r=b.getBoundingClientRect();if(!r.height)return null;
+  // how far down the page you've scrolled (the article starts at the top of its scroller)
+  const y=rd===or?ov.scrollTop:scrollY;rd._seen=Math.max(rd._seen||0,y);
+  return {r,short:r.height<=innerHeight*1.3,scrolled:rd._seen};
+}
+function countRead(rd){if(!rd?._art||rd._counted)return;rd._counted=true;markRead(rd._art.title);trackDepth()}
 setInterval(()=>{
   const rd=activeReader();if(!rd?._art||rd._counted||document.visibilityState!=='visible')return;
-  if(++rd._secs>=READ_SECS){rd._counted=true;markRead(rd._art.title);trackDepth()}
+  rd._secs++;const m=measure(rd);if(!m)return;
+  if(m.short?rd._secs>=SHORT_SECS:rd._secs>=READ_SECS&&m.scrolled>=innerHeight*SCROLL_SCREENS)countRead(rd);
 },1000);
 function trackDepth(){
   const rd=!ov.hidden?or:!$('#tab-surprise').hidden?sr:null;if(!rd?._art)return;
-  const b=rd.querySelector('.body');if(!b)return;const r=b.getBoundingClientRect();if(!r.height)return;
+  const m=measure(rd);if(!m)return;const r=m.r;
   if(!rd._counted)return; // glances under the read threshold leave no trace
   const f=Math.max(0,Math.min(1,(innerHeight-r.top)/r.height)),t=rd._art.title,d=S.depth[t];
   if(!d||f>d.f+.03){
@@ -1292,7 +1309,7 @@ function dayHTML(x){
   const list=(a,n=6)=>a.slice(0,n).map(t=>`<button type="button" data-open="${esc(t)}">${esc(t)}</button>`).join(', ')+(a.length>n?` and ${a.length-n} more`:'');
   const uniq=[...new Set(x.read)];
   const auto=[
-    uniq.length&&`<p><b>Read</b> ${list(uniq)}</p>`,
+    uniq.length&&`<p class="rl"><b>Read</b> ${list(uniq)} <button type="button" class="tidy" data-tidy="${x.k}">Edit</button></p>`,
     x.holes.length&&`<p><b>Rabbit hole${x.holes.length>1?'s':''}</b> ${x.holes.slice(0,3).map(h=>h.path.map(esc).join(' → ')).join('; ')}</p>`,
     x.whims.length&&`<p><b>Curious about</b> ${x.whims.map(w=>esc(w.text)).join(' · ')}</p>`,
     x.kept.length&&`<p><b>Kept</b> ${x.kept.slice(0,3).map(e=>'“'+esc(e.text.length>140?e.text.slice(0,140)+'…':e.text)+'”').join(' ')}</p>`,
@@ -1318,6 +1335,18 @@ function renderJournal(){
   const nn=S.journal.length,nd=new Set(S.journal.map(n=>n.day)).size;
   $('#jstat').textContent=nn?`${nn} note${nn>1?'s':''} across ${nd} day${nd>1?'s':''}, kept in this browser only.`:'';
 }
+// remove pages logged by mistake from a day's "Read" list (and from your history, if that was the only time)
+function tidyDay(k){
+  const p=document.querySelector(`#d-${k} .rl`);if(!p)return;
+  const ts=[...new Set(S.rlog.filter(r=>r.d===k).map(r=>r.t))];
+  p.innerHTML='<b>Read</b> '+ts.map(t=>`<span class="ur">${esc(t)} <button type="button" data-day="${k}" data-unread="${esc(t)}" aria-label="Remove ${esc(t)}">×</button></span>`).join(' ')+' <button type="button" class="tidy" data-done>Done</button>';
+  p.querySelector('[data-done]').onclick=()=>renderJournal();
+}
+function unread(k,t){
+  S.rlog=S.rlog.filter(r=>!(r.d===k&&r.t===t));save('rlog',S.rlog);
+  if(!S.rlog.some(r=>r.t===t)){S.read=S.read.filter(x=>x!==t);readSet.delete(t);delete S.depth[t];save('read',S.read);save('depth',S.depth)}
+  const el=document.querySelector(`#d-${k} [data-unread="${CSS.escape(t)}"]`);el?.parentElement.remove();
+}
 function jumpTo(k){
   $('#jq').value='';renderJournal();
   let el=$('#d-'+k);
@@ -1336,6 +1365,8 @@ $('#jform').onsubmit=e=>{
 };
 $('#jq').oninput=renderJournal;
 $('#jlist').onclick=e=>{
+  const td=e.target.closest('[data-tidy]');if(td){tidyDay(td.dataset.tidy);return}
+  const un=e.target.closest('[data-unread]');if(un){unread(un.dataset.day,un.dataset.unread);return}
   const o=e.target.closest('[data-open]');if(o){openOverlay(o.dataset.open);return}
   const b=e.target.closest('button');if(!b)return;const box=b.closest('.jn');if(!box)return;
   const i=S.journal.findIndex(n=>n.id===box.dataset.id),n=S.journal[i];if(!n)return;
