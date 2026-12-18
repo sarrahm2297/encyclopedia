@@ -1073,10 +1073,10 @@ const QSKIP=/disputed|misattributed|^attributed|quotes? about|^about\b|external 
 async function quotesOf(page){
   const j=await wq({action:'parse',page,prop:'text',redirects:1});
   const doc=new DOMParser().parseFromString(j.parse?.text||'','text/html');
-  const rootEl=doc.querySelector('.mw-parser-output')||doc.body,out=[];let h2='',h3='',s2=false,s3=false;
+  const rootEl=doc.querySelector('.mw-parser-output')||doc.body,out=[];let h2='',h3='',s2=false,s3=false,anc='';
   for(const el of rootEl.children){
     const h=el.matches('h2,h3,h4')?el:el.classList.contains('mw-heading')?el.querySelector('h2,h3,h4'):null;
-    if(h){const t=h.textContent.replace(/\[edit\]/g,'').trim();if(h.tagName==='H2'){h2=t;h3='';s2=QSKIP.test(t);s3=false}else{h3=t;s3=QSKIP.test(t)}continue}
+    if(h){const t=h.textContent.replace(/\[edit\]/g,'').trim();anc=h.id||h.querySelector('[id]')?.id||anc;if(h.tagName==='H2'){h2=t;h3='';s2=QSKIP.test(t);s3=false}else{h3=t;s3=QSKIP.test(t)}continue}
     if(s2||s3||el.tagName!=='UL')continue; // only Wikiquote's sourced sections
     for(const li of el.children){
       if(li.tagName!=='LI')continue;
@@ -1084,7 +1084,7 @@ async function quotesOf(page){
       const q=c.textContent.replace(/\s+/g,' ').trim();
       const sl=li.querySelector(':scope>ul>li');let src='';
       if(sl){const sc=sl.cloneNode(true);sc.querySelectorAll('ul,sup,style').forEach(x=>x.remove());src=sc.textContent.replace(/\s+/g,' ').trim()}
-      if(q.length>=25&&q.length<=360)out.push({q,src,sec:h3||h2});
+      if(q.length>=25&&q.length<=360)out.push({q,src,sec:h3||h2,anc});
     }
   }
   return out;
@@ -1107,7 +1107,7 @@ async function makeQuote(){
     let qs=[];try{qs=(await quotesOf(page)).filter(q=>!used(q.q))}catch{}
     if(!qs.length)continue;
     const q=wpick(qs,x=>x.src?3:1);markUsed(q.q);
-    return {text:q.q,kind:'wikiquote',page,url:`${WQ}/wiki/${enc(page)}`,attrib:q.src,sec:q.sec,tailored:tail};
+    return {text:q.q,kind:'wikiquote',page,url:`${WQ}/wiki/${enc(page)}`,anchor:q.anc?`${WQ}/wiki/${enc(page)}#${encodeURIComponent(q.anc)}`:'',attrib:q.src,sec:q.sec,tailored:tail};
   }
   throw Error('none');
 }
@@ -1159,7 +1159,7 @@ function provHTML(e){
 function renderDaily(key){
   const e=S.daily[key],d=DAILY[key];
   $(d.el).innerHTML=`<p class="lab">${d.lab}</p>${key==='link'?`<p class="link">${esc(e.page)}<i>→</i>${esc(e.to)}</p>`:''}<blockquote>${esc(e.text)}</blockquote>${provHTML(e)}
-    <div class="acts">${inCp(e.text)?'<button disabled>In your commonplace</button>':`<button class="pri" data-keep="${key}">${QUILL}Add to commonplace</button>`}${key==='link'?'<button data-follow>Follow the link</button>':key==='fact'?'<button data-ctx="fact">Read it in context</button>':''}<button data-again="${key}">Another</button></div>`;
+    <div class="acts">${inCp(e.text)?'<button disabled>In your commonplace</button>':`<button class="pri" data-keep="${key}">${QUILL}Add to commonplace</button>`}${key==='link'?'<button data-follow>Follow the link</button>':key==='fact'?'<button data-ctx="fact">Read it in context</button>':key==='quote'?`<a href="${esc(e.anchor||e.url)}" target="_blank" rel="noopener">See it on Wikiquote</a><button data-about>Read about ${esc(e.page)}</button>`:''}<button data-again="${key}">Another</button></div>`;
 }
 function refreshDailyButtons(){for(const k in DAILY)if(S.daily[k]&&S.daily.date===todayKey())renderDaily(k)}
 function fill(key){
@@ -1180,6 +1180,7 @@ $('#tab-commonplace').addEventListener('click',e=>{
   else if(b.dataset.again)fill(b.dataset.again);
   else if('follow' in b.dataset){const x=S.daily.link;x&&openOverlay(x.to,x.page)}
   else if(b.dataset.ctx==='fact'){const x=S.daily.fact;x&&openOverlay(x.page,null,x.text)}
+  else if('about' in b.dataset){const x=S.daily.quote;x&&openOverlay(x.page)}
 });
 
 /* ---------- your commonplace book ---------- */
@@ -1194,7 +1195,7 @@ function renderCp(){
   const xs=S.cp.slice().reverse().filter(e=>!q||[e.text,e.page,e.attrib,e.src,e.sec].join(' ').toLowerCase().includes(q));
   $('#cpCount').textContent=n?`${n} ${n===1?'entry':'entries'}, kept in this browser only. Use “Copy all” now and then to keep a copy safe.`:'Nothing kept yet. Tap the quill while you read, or keep today’s fact or quote.';
   $('#cpq').hidden=n<4;$('#cpCopyAll').hidden=!n;
-  $('#cpList').innerHTML=xs.map(e=>`<div class="entry" data-id="${esc(e.id)}"><blockquote>${esc(e.text)}</blockquote>${provHTML(e)}<p class="prov">Kept ${day(e.at)}</p><div class="acts"><button data-copy>Copy</button>${e.kind==='wikipedia'?'<button data-ctx>Read in context</button>':''}<button data-del>Remove</button></div></div>`).join('')||(q?'<p class="empty">Nothing matches.</p>':'');
+  $('#cpList').innerHTML=xs.map(e=>`<div class="entry" data-id="${esc(e.id)}"><blockquote>${esc(e.text)}</blockquote>${provHTML(e)}<p class="prov">Kept ${day(e.at)}</p><div class="acts"><button data-copy>Copy</button>${e.kind==='wikipedia'?'<button data-ctx>Read in context</button>':e.kind==='wikiquote'?`<a href="${esc(e.anchor||e.url)}" target="_blank" rel="noopener">See it on Wikiquote</a>`:''}<button data-del>Remove</button></div></div>`).join('')||(q?'<p class="empty">Nothing matches.</p>':'');
 }
 $('#cpq').oninput=renderCp;
 $('#cpCopyAll').onclick=()=>copy(S.cp.map(asText).join('\n\n'));
