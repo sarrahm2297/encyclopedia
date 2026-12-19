@@ -287,6 +287,19 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 .rl li button{color:var(--ink)}
 .rl li span{font-style:italic}
 
+/* look up + beyond */
+#lookup{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 80px + env(safe-area-inset-bottom));z-index:46;display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);height:44px;padding:0 18px;background:var(--brass);color:var(--bg);border-radius:22px;box-shadow:var(--shade);font-size:16px}
+#lookup.ov{bottom:calc(80px + env(safe-area-inset-bottom))}
+#lookup span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.beyond{margin-top:26px;border-top:1px solid var(--line);padding-top:6px}
+.beyond h3{font-size:24px;margin:12px 0 6px}
+.by{padding:12px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.5}
+.by b{display:block;font-family:"Cormorant Garamond",serif;font-size:21px}
+.by span{display:block;color:var(--mut);font-style:italic}
+.by p{margin:6px 0 0}
+.by .go{margin-top:8px;height:40px;font-size:17px}
+.web{margin:14px 0 0;font-size:16px}
+
 /* quick links */
 .qnav{position:sticky;top:calc(57px + env(safe-area-inset-top));z-index:9;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*max(18px,env(safe-area-inset-left))) 0;padding:8px max(18px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .qnav::-webkit-scrollbar{display:none}
@@ -436,6 +449,8 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
   </div>
 </div>
 
+<button type="button" id="lookup" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span></span></button>
+
 <dialog id="searchDlg">
   <div class="dtop"><h2>Search the stacks</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="dbody">
@@ -460,7 +475,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 
 <script>
 {
-const APP_VERSION='2026-12-18 19:42';
+const APP_VERSION='2026-12-19 00:10';
 const W='https://en.wikipedia.org';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -917,12 +932,45 @@ async function runSearch(){
     if(os.status==='rejected'&&full.status==='rejected')throw Error();
     const seen=new Set(),cs=[];
     for(const c of [...(os.value||[]).slice(0,3),...(full.value||[]),...(os.value||[]).slice(3)])if(!seen.has(c.title)){seen.add(c.title);cs.push(c)}
-    res.innerHTML=cs.length?cs.slice(0,20).map(c=>card({...c,why:c.desc})).join(''):'<p class="empty">Nothing on these shelves by that name.</p>';
-  }catch{if(n===sq)res.innerHTML='<p class="empty">The catalogue is out of reach just now.</p>'}
+    res.innerHTML=(cs.length?cs.slice(0,20).map(c=>card({...c,why:c.desc})).join(''):'<p class="empty">Nothing on English Wikipedia by that name.</p>')+elsewhereHTML(q,cs.length<5);
+    if(cs.length<5)beyond(q,n,new Set(cs.map(c=>c.title)));
+  }catch{if(n===sq)res.innerHTML='<p class="empty">The catalogue is out of reach just now.</p>'+elsewhereHTML(q,false)}
+}
+// when English Wikipedia has little, look in the shared catalogue (Wikidata) for pages in other languages
+const WD='https://www.wikidata.org';
+const SKIPWIKI=/^(commons|species|meta|wikidata|mediawiki|outreach|incubator|sources|wikimania|simple)wiki$/;
+let langName=c=>c;try{const dn=new Intl.DisplayNames(['en'],{type:'language'});langName=c=>{try{return dn.of(c)||c}catch{return c}}}catch{}
+async function wd(p){const u=new URL(WD+'/w/api.php');for(const [k,v] of Object.entries({format:'json',formatversion:2,origin:'*',...p}))u.searchParams.set(k,v);const r=await fetch(u);if(!r.ok)throw Error();return r.json()}
+function elsewhereHTML(q,looking){
+  return `<div class="beyond">${looking?'<h3>Beyond English Wikipedia</h3><div id="bylist"><p class="empty">Checking other languages…</p></div>':''}<p class="web"><a href="https://duckduckgo.com/?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Search the web for “${esc(q)}”</a></p></div>`;
+}
+async function beyond(q,n,have){
+  const box=()=>n===sq?$('#bylist'):null;
+  try{
+    const s1=await wd({action:'query',list:'search',srsearch:q,srlimit:6,srnamespace:0});
+    const ids=(s1.query?.search||[]).map(x=>x.title).filter(t=>/^Q\d+$/.test(t));
+    if(!ids.length){box()&&(box().innerHTML='<p class="empty">No pages about this in other languages either.</p>');return}
+    const s2=await wd({action:'wbgetentities',ids:ids.join('|'),props:'labels|descriptions|sitelinks',languages:'en'});
+    const out=[];
+    for(const id of ids){
+      const e=s2.entities?.[id];if(!e)continue;const sl=e.sitelinks||{};
+      const wikis=Object.keys(sl).filter(k=>/^[a-z_]+wiki$/.test(k)&&!SKIPWIKI.test(k));
+      if(!wikis.length)continue;
+      const en=sl.enwiki?.title;if(en&&have.has(en))continue;
+      const label=e.labels?.en?.value||sl[wikis[0]].title,desc=e.descriptions?.en?.value||'';
+      const links=wikis.filter(k=>k!=='enwiki').sort((a,b)=>a.localeCompare(b)).slice(0,8).map(k=>{const lang=k.slice(0,-4).replace(/_/g,'-');return {lang,title:sl[k].title}});
+      out.push({label,desc,en,links});
+    }
+    const b=box();if(!b)return;
+    b.innerHTML=out.length?out.map(o=>`<div class="by"><b>${esc(o.label)}</b>${o.desc?`<span>${esc(o.desc)}</span>`:''}
+      ${o.en?`<button type="button" class="go" data-en="${esc(o.en)}">Read it here</button>`:''}
+      ${o.links.length?`<p>${o.en?'Also on':'Not on English Wikipedia. Read it on'} ${o.links.map(l=>`<a href="https://${esc(l.lang)}.wikipedia.org/wiki/${enc(l.title)}" target="_blank" rel="noopener">${esc(langName(l.lang))} Wikipedia</a>`).join(', ')}.</p>`:''}</div>`).join('')+'<p class="empty">Other-language pages open in your browser, which can translate them (in Safari, tap the “aA” button).</p>'
+      :'<p class="empty">No pages about this in other languages either.</p>';
+  }catch{const b=box();b&&(b.innerHTML='<p class="empty">Couldn’t check other languages just now.</p>')}
 }
 $('#q').oninput=()=>{clearTimeout(st);st=setTimeout(runSearch,280)};
 $('#searchForm').onsubmit=e=>{e.preventDefault();clearTimeout(st);runSearch()};
-$('#results').onclick=e=>{const c=e.target.closest('.card');if(c){sd.close();openOverlay(c.dataset.t)}};
+$('#results').onclick=e=>{const en=e.target.closest('[data-en]');if(en){sd.close();openOverlay(en.dataset.en);return}const c=e.target.closest('.card');if(c){sd.close();openOverlay(c.dataset.t)}};
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
 
 /* ---------- ledger ---------- */
@@ -1437,6 +1485,18 @@ function setSeg(n){
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-seg]');b&&setSeg(b.dataset.seg)};
 const viewCp=()=>{closeAllForView();setTab('journal');setSeg('cp')};
 function closeAllForView(){document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(!ov.hidden){const n=history.state?.se||0;closeOverlay();if(n)history.go(-n)}}
+let lookText='',lookT=0;
+document.addEventListener('selectionchange',()=>{
+  clearTimeout(lookT);
+  lookT=setTimeout(()=>{
+    const sel=getSelection(),t=sel&&!sel.isCollapsed?sel.toString().replace(/\s+/g,' ').trim():'';
+    const n=sel?.rangeCount?sel.getRangeAt(0).commonAncestorContainer:null,el=n&&(n.nodeType===1?n:n.parentElement);
+    const ok=t.length>=2&&t.length<=90&&el?.closest('.rd .body');
+    if(ok){lookText=t.replace(/^[\s"“'‘(]+|[\s"”'’),.;:]+$/g,'');$('#lookup span').textContent='Look up “'+lookText+'”';$('#lookup').classList.toggle('ov',!ov.hidden);$('#lookup').hidden=false}
+    else if(!t)$('#lookup').hidden=true;
+  },250);
+});
+$('#lookup').onclick=()=>{if(!lookText)return;$('#lookup').hidden=true;getSelection()?.removeAllRanges();sd.showModal();$('#q').value=lookText;clearTimeout(st);runSearch()};
 /* ---------- start ---------- */
 renderChips();updateNote();
 setTab(load('tab','surprise'));
