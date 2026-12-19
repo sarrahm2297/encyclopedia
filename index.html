@@ -300,6 +300,9 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 .by .go{margin-top:8px;height:40px;font-size:17px}
 .web{margin:14px 0 0;font-size:16px}
 
+.near{display:inline-flex;align-items:center;gap:8px;height:44px;margin:6px 0 4px;padding:0 18px 0 14px;border:1px solid var(--brass);border-radius:22px;color:var(--brass);font-size:17px}
+.near svg{width:20px;height:20px}
+
 /* quick links */
 .qnav{position:sticky;top:calc(57px + env(safe-area-inset-top));z-index:9;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*max(18px,env(safe-area-inset-left))) 0;padding:8px max(18px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .qnav::-webkit-scrollbar{display:none}
@@ -455,6 +458,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
   <div class="dtop"><h2>Search the stacks</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="dbody">
     <form id="searchForm"><input id="q" type="search" placeholder="Any subject at all…" autocomplete="off" enterkeyhint="search"></form>
+    <button type="button" class="near" id="nearBtn"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>What’s near me?</button>
     <div class="feed" id="results"></div>
   </div>
 </dialog>
@@ -475,7 +479,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 
 <script>
 {
-const APP_VERSION='2026-12-19 00:10';
+const APP_VERSION='2026-12-19 10:48';
 const W='https://en.wikipedia.org';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -970,6 +974,36 @@ async function beyond(q,n,have){
 }
 $('#q').oninput=()=>{clearTimeout(st);st=setTimeout(runSearch,280)};
 $('#searchForm').onsubmit=e=>{e.preventDefault();clearTimeout(st);runSearch()};
+// Nearby: Wikipedia articles about places around you. Your position goes only to Wikipedia, for this one lookup, and isn't stored.
+const fmtDist=m=>m<950?`${Math.round(m/10)*10||10} m away`:`${(m/1000).toFixed(m<9500?1:0)} km away`;
+$('#nearBtn').onclick=()=>{
+  const res=$('#results'),n=++sq;$('#q').value='';
+  if(!navigator.geolocation){res.innerHTML='<p class="empty">This browser can’t share your location.</p>';return}
+  res.innerHTML='<p class="empty">Finding where you are…</p>';
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    if(n!==sq)return;
+    const c=`${pos.coords.latitude.toFixed(4)}|${pos.coords.longitude.toFixed(4)}`;
+    res.innerHTML='<p class="empty">Looking for pages about what’s around you…</p>';
+    try{
+      let hits=[];
+      for(const r of [500,2000,10000]){ // widen the circle until there's enough to read
+        const j=await api({list:'geosearch',gscoord:c,gsradius:r,gslimit:40,gsnamespace:0});
+        hits=(j.query?.geosearch||[]).filter(h=>!BORING.test(h.title));if(hits.length>=8)break;
+      }
+      if(n!==sq)return;
+      if(!hits.length){res.innerHTML='<p class="empty">No Wikipedia pages about places within 10 km.</p>';return}
+      hits.sort((a,b)=>a.dist-b.dist);hits=hits.slice(0,20);
+      const cs=await fromTitles(hits.map(h=>h.title));if(n!==sq)return;
+      const by=Object.fromEntries(cs.map(x=>[x.title,x]));
+      res.innerHTML=`<p class="note">Closest first. Accuracy about ${Math.round(pos.coords.accuracy)} m.</p>`+hits.filter(h=>by[h.title]).map(h=>card({...by[h.title],why:fmtDist(h.dist)+(by[h.title].desc?' · '+by[h.title].desc:'')})).join('');
+    }catch{if(n===sq)res.innerHTML='<p class="empty">Couldn’t reach Wikipedia just now.</p>'}
+  },err=>{
+    if(n!==sq)return;
+    res.innerHTML=err.code===1
+      ?'<p class="empty">Location is turned off for Ex Libris. On iPhone: Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App. Then try again.</p>'
+      :'<p class="empty">Couldn’t find your location just now. Try again in a moment, ideally outdoors.</p>';
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+};
 $('#results').onclick=e=>{const en=e.target.closest('[data-en]');if(en){sd.close();openOverlay(en.dataset.en);return}const c=e.target.closest('.card');if(c){sd.close();openOverlay(c.dataset.t)}};
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
 
