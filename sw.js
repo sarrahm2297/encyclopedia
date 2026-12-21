@@ -1,4 +1,4 @@
-// version 2026-12-21 21:37
+// version 2026-12-21 23:42
 // Keeps the app itself available offline. Wikipedia requests always go to the network.
 const CACHE='se-shell-v3',SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
