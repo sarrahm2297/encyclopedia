@@ -273,7 +273,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 #jrestoreMsg .danger{margin:10px 0 0;display:block}
 
 /* notebook switch */
-.seg{display:grid;grid-template-columns:1fr 1fr;margin:16px 0 4px;border:1px solid var(--brass);border-radius:24px;overflow:hidden}
+.seg{display:grid;grid-template-columns:1fr 1.35fr 1fr;margin:16px 0 4px;border:1px solid var(--brass);border-radius:24px;overflow:hidden}
 .seg button{height:44px;font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600;color:var(--brass)}
 .seg button[aria-selected=true]{background:var(--brass);color:var(--bg)}
 #nbCp .note:first-child,#jstat{margin-top:12px}
@@ -303,6 +303,34 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 .near{display:inline-flex;align-items:center;gap:8px;height:44px;margin:6px 0 4px;padding:0 18px 0 14px;border:1px solid var(--brass);border-radius:22px;color:var(--brass);font-size:17px}
 .near svg{width:20px;height:20px}
 
+/* in your own words, and threads */
+.words{margin:0 0 14px;padding:20px;background:var(--card);border:1px solid var(--line)}
+.words label,.tthought label{display:block;font-family:"Cormorant Garamond",serif;font-size:24px;font-style:italic;font-weight:600;line-height:1.15;margin-bottom:10px}
+.words textarea,.tthought textarea{display:block;width:100%;min-height:84px;margin-top:10px;resize:vertical;font-family:"EB Garamond",Garamond,Georgia,serif;font-weight:400;font-style:normal;font-size:17px;line-height:1.55;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:2px}
+.words .go,.tthought .go{margin-top:10px}
+.words .past{margin:0 0 14px;padding-left:14px;border-left:2px solid var(--brass);font-size:17px;line-height:1.5}
+.words .past small{display:block;color:var(--mut);font-size:15px}
+.jn .about,.tabout{margin:0 0 2px;font-size:15px;color:var(--mut)}
+.jn .about button,.tabout button{color:var(--brass);text-align:left}
+.ties{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.ties button{min-height:32px;padding:2px 12px;border:1px solid var(--brass);border-radius:16px;color:var(--brass);font-size:15px}
+.trow{display:block;width:100%;text-align:left;padding:16px 0;border-bottom:1px solid var(--line)}
+.trow b{display:block;font-family:"Cormorant Garamond",serif;font-size:25px;line-height:1.15}
+.trow small{color:var(--mut);font-size:15px}
+.trow span{display:block;font-size:16px;font-style:italic;line-height:1.45}
+.thead h3{font-size:32px;margin:6px 0 2px;overflow-wrap:anywhere}
+.tback{color:var(--brass);min-height:44px}
+.titems{margin:22px 0 0 6px;padding:0;list-style:none;border-left:1px solid var(--brass)}
+.titems>li{position:relative;padding:0 0 26px 22px}
+.titems>li::before{content:"";position:absolute;left:-5px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--brass)}
+.titems .kind{margin:0;color:var(--mut);font-size:15px}
+.titems blockquote{margin:2px 0 0;font-size:19px;line-height:1.5;font-style:italic}
+.titems p{margin:2px 0 0;overflow-wrap:anywhere}
+.titems .pg{font-family:"Cormorant Garamond",serif;font-size:23px;font-weight:600;line-height:1.2;text-align:left}
+.titems .untie{color:var(--mut);font-size:15px;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.tthought{margin:18px 0 0;padding:20px;background:var(--card);border:1px solid var(--line)}
+.tiewhat{font-style:italic;font-size:18px;line-height:1.45;margin:10px 0}
+
 /* quick links */
 .qnav{position:sticky;top:calc(57px + env(safe-area-inset-top));z-index:9;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*max(18px,env(safe-area-inset-left))) 0;padding:8px max(18px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .qnav::-webkit-scrollbar{display:none}
@@ -320,7 +348,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 /* picker */
 .pick h3{font-size:24px;margin:22px 0 6px}
 .pick label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:17px;line-height:1.5;cursor:pointer}
-.pick input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--brass)}
+.pick input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--brass)}
 .pick .go{margin-top:18px}
 .pickbar{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
@@ -373,6 +401,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
     <div class="seg" role="tablist" aria-label="Notebook">
       <button type="button" role="tab" data-seg="journal" aria-selected="true">Journal</button>
       <button type="button" role="tab" data-seg="cp" aria-selected="false">Commonplace</button>
+      <button type="button" role="tab" data-seg="threads" aria-selected="false">Threads</button>
     </div>
     <div id="nbJournal">
       <p class="note" id="jstat"></p>
@@ -405,6 +434,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
       <p class="note" id="jrestoreMsg"></p>
     </div>
     </div>
+    <div id="nbThreads" hidden></div>
     <div id="nbCp" hidden>
     <div class="book" id="cpBook">
       
@@ -472,6 +502,16 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
   </div>
 </dialog>
 
+<dialog id="tieDlg">
+  <div class="dtop"><h2>Tie to a thread</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dbody pick">
+    <p class="tiewhat" id="tieWhat"></p>
+    <div id="tieList"></div>
+    <form class="own" id="tieForm"><input id="tieName" placeholder="Start a new thread, e.g. Americanisation" aria-label="Name of a new thread" autocomplete="off" maxlength="80"><button class="go" type="submit">Start this thread</button></form>
+    <div class="pickbar"><button class="go" type="button" id="tieDone">Done</button></div>
+  </div>
+</dialog>
+
 <dialog id="statsDlg">
   <div class="dtop"><h2>Your reading ledger</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="dbody led" id="ledger"></div>
@@ -479,7 +519,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 
 <script>
 {
-const APP_VERSION='2026-12-19 10:48';
+const APP_VERSION='2026-12-21 21:26';
 const W='https://en.wikipedia.org';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -502,6 +542,7 @@ const STARTERS=['Science','History','Geography','Arts','Technology'];
 const THRESH=10;
 const nVotes=()=>Object.keys(S.votes).length;
 S.rlog=load('rlog',[]);
+S.threads=load('threads',[]);
 function logRead(t,desc){const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(S.rlog.some(r=>r.d===k&&r.t===t))return;S.rlog.push({t,d:k,at:Date.now(),desc:desc||undefined});if(S.rlog.length>20000)S.rlog.splice(0,S.rlog.length-20000);save('rlog',S.rlog)}
 function markRead(t,desc){logRead(t,desc);if(readSet.has(t))return;readSet.add(t);S.read.push(t);if(S.read.length>5000)S.read.splice(0,S.read.length-5000);save('read',S.read)}
 
@@ -689,8 +730,10 @@ async function readInto(el,title,{go,pre,hl}={}){
     <details class="toc" hidden><summary>Contents</summary><ol></ol></details>
     <div class="body">${a.body.innerHTML}</div>
     <div class="after">
+      <form class="words"></form>
       <button class="pull keepbtn" type="button">${QUILL}<span><h3>Anything worth keeping?</h3><p>Lines from this page that stood out, ready for your commonplace</p></span></button>
       <button class="pull keep thr" type="button">${THREAD}<span><h3>Pull a thread</h3><p></p></span></button>
+      <button class="pull tiebtn" type="button">${THREAD}<span><h3>Tie to a thread</h3><p></p></span></button>
       <h4>Shelved nearby</h4><div class="rel"><p class="empty">Looking along the shelf…</p></div>
       <a class="wiki" target="_blank" rel="noopener">Read this page on Wikipedia</a>
     </div>`;
@@ -709,6 +752,7 @@ async function readInto(el,title,{go,pre,hl}={}){
   el.querySelector('.thr p').textContent=nextThread?'Wander on to “'+nextThread+'”':'Wander somewhere connected';
   el.querySelector('.thr').onclick=()=>{const t=threadFrom(el)||nextThread;t&&go(t)};
   el.querySelector('.keepbtn').onclick=()=>openPicker(el,true);
+  wireWords(el,a);
   el.onclick=e=>{
     const l=e.target.closest('a[data-wt]');if(l){e.preventDefault();go(l.dataset.wt);return}
     const c=e.target.closest('sup.cite');if(c){showCite(a.cites[c.dataset.c]);return}
@@ -1025,7 +1069,7 @@ function ledger(){
     ${whims.length?whims.map(w=>`<div class="hole">${esc(w.text)}<small>${day(w.at)}</small></div>`).join(''):'<p class="empty">Nothing noted yet. Tell the For you page what’s on your mind.</p>'}
     <h3>Every vote</h3>
     ${vs.length?vs.map(v=>`<button class="vr" data-open="${esc(v.title)}">${v.thumb?`<img src="${esc(v.thumb)}" alt="" loading="lazy">`:`<div class="noimg">${esc(v.title[0])}</div>`}<span>${esc(v.title)}<small>${day(v.ts)}</small></span>${mk(v.v)}</button>`).join(''):'<p class="empty">No votes yet.</p>'}
-    <button class="danger" id="erase">Erase all reading history</button><p class="empty">Your commonplace and journal are kept.</p><p class="empty">App version ${APP_VERSION}</p>`;
+    <button class="danger" id="erase">Erase all reading history</button><p class="empty">Your commonplace, journal and threads are kept.</p><p class="empty">App version ${APP_VERSION}</p>`;
   eraseArmed=false;
 }
 $('#statsBtn').onclick=()=>{ledger();sdl.showModal();$('#ledger').scrollTop=0};
@@ -1346,14 +1390,16 @@ function renderCp(){
   const xs=S.cp.slice().reverse().filter(e=>!q||[e.text,e.page,e.attrib,e.src,e.sec].join(' ').toLowerCase().includes(q));
   $('#cpCount').textContent=n?`${n} ${n===1?'entry':'entries'}, kept in this browser only. Use “Copy all” now and then to keep a copy safe.`:'Nothing kept yet. Tap the quill while you read, or keep today’s fact or quote.';
   $('#cpq').hidden=n<4;$('#cpCopyAll').hidden=!n;
-  $('#cpList').innerHTML=xs.map(e=>`<div class="entry" data-id="${esc(e.id)}"><blockquote>${esc(e.text)}</blockquote>${provHTML(e)}<p class="prov">Kept ${day(e.at)}</p><div class="acts"><button data-copy>Copy</button>${e.kind==='wikipedia'?'<button data-ctx>Read in context</button>':e.kind==='wikiquote'?`<a href="${esc(e.anchor||e.url)}" target="_blank" rel="noopener">See it on Wikiquote</a>`:''}<button data-del>Remove</button></div></div>`).join('')||(q?'<p class="empty">Nothing matches.</p>':'');
+  $('#cpList').innerHTML=xs.map(e=>`<div class="entry" data-id="${esc(e.id)}"><blockquote>${esc(e.text)}</blockquote>${provHTML(e)}<p class="prov">Kept ${day(e.at)}</p>${tiesHTML('cp',e.id)}<div class="acts"><button data-copy>Copy</button><button data-tie>Tie to a thread</button>${e.kind==='wikipedia'?'<button data-ctx>Read in context</button>':e.kind==='wikiquote'?`<a href="${esc(e.anchor||e.url)}" target="_blank" rel="noopener">See it on Wikiquote</a>`:''}<button data-del>Remove</button></div></div>`).join('')||(q?'<p class="empty">Nothing matches.</p>':'');
 }
 $('#cpq').oninput=renderCp;
 $('#cpCopyAll').onclick=()=>copy(S.cp.map(asText).join('\n\n'));
 $('#cpList').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.thread){openThread(b.dataset.thread);return}
   const id=b.closest('.entry').dataset.id,i=S.cp.findIndex(x=>x.id===id),x=S.cp[i];if(!x)return;
   if('copy' in b.dataset)copy(asText(x));
+  else if('tie' in b.dataset)openTie({k:'cp',id:x.id},x.text);
   else if('ctx' in b.dataset)openOverlay(x.page,null,x.text);
   else if('del' in b.dataset){S.cp.splice(i,1);save('cp',S.cp);renderCp();refreshDailyButtons();updateQuill();toast('Removed from your commonplace',()=>{S.cp.splice(i,0,x);save('cp',S.cp);renderCp();refreshDailyButtons()})}
 };
@@ -1403,7 +1449,7 @@ function dayHTML(x){
     x.kept.length&&`<p><b>Kept</b> ${x.kept.slice(0,3).map(e=>'“'+esc(e.text.length>140?e.text.slice(0,140)+'…':e.text)+'”').join(' ')}</p>`,
     x.votes.length&&`<p><b>Liked</b> ${list(x.votes,4)}</p>`].filter(Boolean).join('');
   return `<section class="day" id="d-${x.k}"><h3>${longDay(x.k)}</h3>
-    ${x.notes.sort((a,b)=>a.at-b.at).map(n=>`<div class="jn" data-id="${esc(n.id)}"><p>${linkify(n.text)}</p><small>${new Date(n.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})} · <button type="button" data-edit>Edit</button> · <button type="button" data-del>Delete</button></small></div>`).join('')}
+    ${x.notes.sort((a,b)=>a.at-b.at).map(n=>`<div class="jn" data-id="${esc(n.id)}">${n.page?`<p class="about">In your own words, about <button type="button" data-open="${esc(n.page)}">${esc(n.page)}</button></p>`:''}<p>${linkify(n.text)}</p>${tiesHTML('j',n.id)}<small>${new Date(n.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})} · <button type="button" data-edit>Edit</button> · <button type="button" data-tie>Thread</button> · <button type="button" data-del>Delete</button></small></div>`).join('')}
     ${auto?`<div class="auto">${auto}</div>`:''}</section>`;
 }
 function renderJournal(){
@@ -1416,7 +1462,7 @@ function renderJournal(){
   for(let i=1;i<=10;i++){const k=md(now.getFullYear()-i,now.getMonth(),now.getDate());if(D[k])back.push([i===1?'A year ago today':`${i} years ago today`,k])}
   $('#otd').innerHTML=back.length?back.map(([l,k])=>{const x=D[k];const peek=x.notes[0]?.text||(x.read.length?'Read '+[...new Set(x.read)].slice(0,3).join(', '):x.whims[0]?.text||'');return `<button type="button" class="otd" data-k="${k}"><b>${l}</b><span>${esc(peek.length>160?peek.slice(0,160)+'…':peek)}</span></button>`}).join(''):'<p class="empty">A year from now, today’s entry will reappear here.</p>';
   let ks=Object.keys(D).sort().reverse();
-  if(q)ks=ks.filter(k=>{const x=D[k];return [...x.notes.map(n=>n.text),...x.read,...x.whims.map(w=>w.text),...x.kept.map(e=>e.text)].join(' ').toLowerCase().includes(q)});
+  if(q)ks=ks.filter(k=>{const x=D[k];return [...x.notes.map(n=>n.text+' '+(n.page||'')),...x.read,...x.whims.map(w=>w.text),...x.kept.map(e=>e.text)].join(' ').toLowerCase().includes(q)});
   let month='',html='';
   for(const k of ks){const mm=fromDk(k).toLocaleDateString(undefined,{month:'long',year:'numeric'});if(mm!==month){month=mm;html+=`<h2 class="mon">${mm}</h2>`}html+=dayHTML(D[k])}
   $('#jlist').innerHTML=html||`<p class="empty">${q?'Nothing matches.':'Your first entry will start the diary.'}</p>`;
@@ -1470,9 +1516,11 @@ $('#jlist').onclick=e=>{
   const td=e.target.closest('[data-tidy]');if(td){tidyDay(td.dataset.tidy);return}
   const un=e.target.closest('[data-unread]');if(un){unread(un.dataset.day,un.dataset.unread);return}
   const o=e.target.closest('[data-open]');if(o){openOverlay(o.dataset.open);return}
+  const th=e.target.closest('[data-thread]');if(th){openThread(th.dataset.thread);return}
   const b=e.target.closest('button');if(!b)return;const box=b.closest('.jn');if(!box)return;
   const i=S.journal.findIndex(n=>n.id===box.dataset.id),n=S.journal[i];if(!n)return;
   if('del' in b.dataset){S.journal.splice(i,1);save('journal',S.journal);renderJournal();toast('Note deleted',()=>{S.journal.splice(i,0,n);save('journal',S.journal);renderJournal()})}
+  else if('tie' in b.dataset)openTie({k:'j',id:n.id},n.text);
   else if('edit' in b.dataset){
     box.innerHTML=`<textarea class="jedit"></textarea><div class="acts"><button type="button" class="pri" data-save>Save</button><button type="button" data-cancel>Cancel</button></div>`;
     const ta=box.querySelector('textarea');ta.value=n.text;ta.focus();
@@ -1480,7 +1528,7 @@ $('#jlist').onclick=e=>{
   else if('save' in b.dataset){const v=box.querySelector('textarea').value.trim();if(v){n.text=v;save('journal',S.journal)}renderJournal()}
   else if('cancel' in b.dataset)renderJournal();
 };
-$('#jcopy').onclick=()=>copy(S.journal.slice().sort((a,b)=>a.at-b.at).map(n=>`${longDay(n.day)}\n${n.text}`).join('\n\n'));
+$('#jcopy').onclick=()=>copy(S.journal.slice().sort((a,b)=>a.at-b.at).map(n=>`${longDay(n.day)}${n.page?`\nIn my own words, about ${n.page}`:''}\n${n.text}`).join('\n\n'));
 // backups: a file holding everything, so years of diary don't depend on one browser
 $('#jbackup').onclick=()=>{
   const data={app:'ex-libris',version:1,saved:new Date().toISOString(),data:{}};
@@ -1511,10 +1559,125 @@ document.addEventListener('click',e=>{
   const t=a.closest('.toc')?a.closest('.rd').querySelector(`[data-toc="${a.dataset.k}"]`):document.querySelector(a.getAttribute('href'));
   t?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 });
+/* ---------- in your own words: a line or two from memory at the end of an article, filed in the journal ---------- */
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const drafts=new Map(); // unfinished thoughts, so wandering off down a link doesn't lose them
+function addNote(text,extra={}){
+  const n={id:newId(),day:dk(Date.now()),at:Date.now(),text,...extra};S.journal.push(n);save('journal',S.journal);return n;
+}
+function wireWords(el,a){
+  const f=el.querySelector('.words'),t=a.title;
+  const draw=()=>{
+    const past=S.journal.filter(n=>n.page===t).sort((x,y)=>x.at-y.at);
+    f.innerHTML=`${past.map(n=>`<div class="past"><small>You wrote on ${fromDk(n.day).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}</small>${linkify(n.text)}</div>`).join('')}<label>${past.length?'Anything to add?':'What would you tell a friend about this?'}<textarea placeholder="A line or two from memory, in your own words"></textarea></label><button class="go" type="submit">Add to journal</button>`;
+    const ta=f.querySelector('textarea');ta.value=drafts.get(t)||'';
+    ta.oninput=()=>ta.value.trim()?drafts.set(t,ta.value):drafts.delete(t);
+  };
+  f.onsubmit=e=>{
+    e.preventDefault();const text=f.querySelector('textarea').value.trim();if(!text)return;
+    const n=addNote(text,{page:t});drafts.delete(t);if(el._art===a)countRead(el);draw();refreshNotebook();
+    toast('Added to your journal',()=>openTie({k:'j',id:n.id},text),'Tie to a thread');
+  };
+  draw();
+  el.querySelector('.tiebtn').onclick=()=>openTie({k:'page',id:t,desc:a.desc||''},t);
+  drawTieBtn(el);
+}
+function drawTieBtn(el){
+  const p=el.querySelector('.tiebtn p');if(!p||!el._art)return;
+  const ts=tiedTo('page',el._art.title);p.textContent=ts.length?'Tied to '+ts.map(t=>t.name).join(', '):'File this page under a theme you’re following';
+}
+
+/* ---------- threads: themes you name, tying together pages, kept lines and notes ---------- */
+// items point at the original entry ({k:'cp'|'j'|'page', id, at}), so edits show up everywhere
+let curThread=null,tieRef=null;
+const saveThreads=()=>save('threads',S.threads);
+const same=(a,b)=>a.k===b.k&&a.id===b.id;
+const tiedTo=(k,id)=>S.threads.filter(t=>t.items.some(i=>same(i,{k,id})));
+const tiesHTML=(k,id)=>{const ts=tiedTo(k,id);return ts.length?`<div class="ties">${ts.map(t=>`<button type="button" data-thread="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>`:''};
+const srcOf=i=>i.k==='cp'?S.cp.find(e=>e.id===i.id):i.k==='j'?S.journal.find(n=>n.id===i.id):{page:i.id,desc:i.desc};
+const liveItems=t=>t.items.map(i=>({i,x:srcOf(i)})).filter(o=>o.x).sort((a,b)=>a.i.at-b.i.at);
+const lastAt=t=>Math.max(t.at,...t.items.map(i=>i.at));
+function newThread(name){
+  name=name.trim();if(!name)return null;
+  const old=S.threads.find(t=>t.name.toLowerCase()===name.toLowerCase());if(old)return old;
+  const t={id:newId(),name,at:Date.now(),items:[]};S.threads.push(t);saveThreads();return t;
+}
+function setTie(t,ref,on){
+  if(on){if(!t.items.some(i=>same(i,ref)))t.items.push({...ref,at:Date.now()})}
+  else t.items=t.items.filter(i=>!same(i,ref));
+  saveThreads();
+}
+function refreshNotebook(){
+  if($('#tab-journal').hidden)return;
+  if(!$('#nbCp').hidden)renderCp();else if(!$('#nbThreads').hidden)renderThreads();else renderJournal();
+}
+const td=$('#tieDlg');
+function openTie(ref,label){
+  tieRef=ref;$('#tieWhat').textContent=label.length>160?label.slice(0,160)+'…':label;$('#tieName').value='';drawTieList();td.showModal();td.scrollTop=0;
+}
+function drawTieList(){
+  $('#tieList').innerHTML=S.threads.slice().sort((a,b)=>lastAt(b)-lastAt(a)).map(t=>`<label><input type="checkbox" value="${esc(t.id)}" ${t.items.some(i=>same(i,tieRef))?'checked':''}><span>${esc(t.name)}</span></label>`).join('')||'<p class="note">A thread is a theme you name, such as Americanisation. Tie pages, kept lines and notes to it, and it grows as you find more.</p>';
+}
+$('#tieList').onchange=e=>{const t=S.threads.find(t=>t.id===e.target.value);t&&setTie(t,tieRef,e.target.checked)};
+const tieNew=()=>{const t=newThread($('#tieName').value);if(!t)return false;setTie(t,tieRef,true);$('#tieName').value='';drawTieList();return true};
+$('#tieForm').onsubmit=e=>{e.preventDefault();tieNew()};
+$('#tieDone').onclick=()=>{tieNew();td.close()}; // a name typed but not submitted still counts
+td.addEventListener('close',()=>{refreshNotebook();drawTieBtn(sr);drawTieBtn(or)});
+
+function openThread(id){setSeg('threads');curThread=id;renderThreads()}
+function renderThreads(){
+  const box=$('#nbThreads'),t=S.threads.find(t=>t.id===curThread);
+  if(!t){
+    curThread=null;
+    box.innerHTML=`<p class="note">Themes you’re following. Each one gathers pages, kept lines and your own notes.</p>
+      <form class="own" data-new><input placeholder="Name a new thread, e.g. Americanisation" aria-label="Name of a new thread" autocomplete="off" maxlength="80"><button class="go" type="submit">Start this thread</button></form>
+      ${S.threads.slice().sort((a,b)=>lastAt(b)-lastAt(a)).map(t=>{const xs=liveItems(t),l=xs[xs.length-1],peek=l?(l.x.text||l.x.page):'';return `<button type="button" class="trow" data-thread="${esc(t.id)}"><b>${esc(t.name)}</b><small>${xs.length?`${xs.length} tied · last added ${day(l.i.at)}`:'Nothing tied yet'}</small>${peek?`<span>${esc(peek.length>120?peek.slice(0,120)+'…':peek)}</span>`:''}</button>`}).join('')}`;
+    return;
+  }
+  const xs=liveItems(t);
+  box.innerHTML=`<button type="button" class="tback" data-back>← All threads</button>
+    <div class="thead"><h3>${esc(t.name)}</h3><p class="note">Started ${day(t.at)} · ${xs.length} tied</p></div>
+    <div class="acts">${xs.length?'<button type="button" data-copyt>Copy as text</button>':''}<button type="button" data-rename>Rename</button><button type="button" data-delt>Delete thread</button></div>
+    <ol class="titems">${xs.map(({i,x})=>`<li data-k="${i.k}" data-id="${esc(i.id)}"><p class="kind">${i.k==='cp'?'Kept line':i.k==='j'?'Your own words':'Page'} · ${day(i.at)}</p>${
+      i.k==='cp'?`<blockquote>${esc(x.text)}</blockquote>${provHTML(x)}`
+      :i.k==='j'?`<p>${linkify(x.text)}</p>${x.page?`<p class="tabout">About <button type="button" data-open="${esc(x.page)}">${esc(x.page)}</button></p>`:''}`
+      :`<button type="button" class="pg" data-open="${esc(x.page)}">${esc(x.page)}</button>${x.desc?`<p class="kind">${esc(x.desc)}</p>`:''}`}
+      <button type="button" class="untie" data-untie>Untie</button></li>`).join('')}</ol>
+    ${xs.length?'':'<p class="empty">Nothing tied yet. Use “Tie to a thread” at the end of an article, on a commonplace line, or on a journal note.</p>'}
+    <form class="tthought" data-thought><label>What connects these?<textarea placeholder="A thought about this thread. It’s added to today’s journal too."></textarea></label><button class="go" type="submit">Add thought</button></form>`;
+}
+$('#nbThreads').onsubmit=e=>{
+  e.preventDefault();const f=e.target;
+  if('new' in f.dataset){const t=newThread(f.querySelector('input').value);if(t){curThread=t.id;renderThreads();scrollTo(0,0)}return}
+  const t=S.threads.find(t=>t.id===curThread);if(!t)return;
+  if('ren' in f.dataset){const v=f.querySelector('input').value.trim();if(v){t.name=v;saveThreads()}renderThreads();return}
+  const text=f.querySelector('textarea').value.trim();if(!text)return;
+  setTie(t,{k:'j',id:addNote(text).id},true);renderThreads();toast('Added to this thread and your journal');
+};
+$('#nbThreads').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.thread){curThread=b.dataset.thread;renderThreads();scrollTo(0,0);return}
+  if(b.dataset.open){openOverlay(b.dataset.open);return}
+  if('back' in b.dataset){curThread=null;renderThreads();scrollTo(0,0);return}
+  const n=S.threads.findIndex(t=>t.id===curThread),t=S.threads[n];if(!t)return;
+  if('untie' in b.dataset){
+    const li=b.closest('li'),was=t.items;setTie(t,{k:li.dataset.k,id:li.dataset.id},false);renderThreads();
+    toast('Untied. The original is kept.',()=>{t.items=was;saveThreads();refreshNotebook()});
+  }else if('delt' in b.dataset){
+    S.threads.splice(n,1);saveThreads();curThread=null;renderThreads();scrollTo(0,0);
+    toast('Thread deleted. Everything tied to it is kept.',()=>{S.threads.splice(n,0,t);saveThreads();refreshNotebook()});
+  }else if('rename' in b.dataset){
+    const h=document.querySelector('#nbThreads .thead');
+    h.innerHTML='<form class="own" data-ren><input aria-label="Thread name" maxlength="80"><button class="go" type="submit">Save name</button></form>';
+    const i=h.querySelector('input');i.value=t.name;i.focus();
+  }else if('copyt' in b.dataset){
+    copy(t.name+'\n\n'+liveItems(t).map(({i,x})=>i.k==='cp'?asText(x):i.k==='j'?`My own words, ${longDay(x.day)}${x.page?`, about ${x.page}`:''}:\n${x.text}`:`Page: ${x.page}${x.desc?` (${x.desc})`:''}\n${permalink(x.page)}`).join('\n\n'));
+  }
+};
 function setSeg(n){
   for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-selected',b.dataset.seg===n);
-  $('#nbJournal').hidden=n!=='journal';$('#nbCp').hidden=n!=='cp';save('nbseg',n);scrollTo(0,0);
-  if(n==='cp')renderCp();else openJournal();
+  $('#nbJournal').hidden=n!=='journal';$('#nbCp').hidden=n!=='cp';$('#nbThreads').hidden=n!=='threads';save('nbseg',n);scrollTo(0,0);
+  if(n==='cp')renderCp();else if(n==='threads'){curThread=null;renderThreads()}else openJournal();
 }
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-seg]');b&&setSeg(b.dataset.seg)};
 const viewCp=()=>{closeAllForView();setTab('journal');setSeg('cp')};
