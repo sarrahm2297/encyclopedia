@@ -331,6 +331,30 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 .tthought{margin:18px 0 0;padding:20px;background:var(--card);border:1px solid var(--line)}
 .tiewhat{font-style:italic;font-size:18px;line-height:1.45;margin:10px 0}
 
+.pickthr{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.pick .pickthr label{padding:0;border:0;color:var(--mut)}
+.pickthr select,.themes select{flex:1;height:44px;padding:0 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:2px}
+#pickNew{width:100%;font-size:16px;padding:10px 12px;margin-bottom:10px;background:var(--bg2);border:1px solid var(--line);border-radius:2px}
+.pick .pickbar .go{margin-top:0}
+
+/* find more, and reading themes */
+.more{margin:22px 0 0}
+.more .sug{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.more .sug>div{flex:1}
+.more .pg{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600;line-height:1.2;text-align:left}
+.more p{margin:2px 0 0;font-size:16px;line-height:1.45;color:var(--mut)}
+.more .tie1{flex:none;height:44px;padding:0 16px;border:1px solid var(--brass);border-radius:22px;color:var(--brass);font-size:16px}
+.more .tie1:disabled{border-color:transparent;color:var(--mut)}
+.themes{margin:18px 0 0;padding:18px;background:var(--card);border:1px solid var(--line)}
+.led .themes h3{margin:0 0 4px}
+.themes .note{margin:0 0 12px}
+.themes .thrw{display:flex;flex-wrap:wrap;gap:10px}
+.themes .thrw select{flex:1 1 150px}
+.theme{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.theme>div{flex:1;font-size:18px;line-height:1.35}
+.theme small{display:block;color:var(--mut);font-size:15px}
+.theme button{flex:none;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;font-size:15px;color:var(--brass)}
+
 /* quick links */
 .qnav{position:sticky;top:calc(57px + env(safe-area-inset-top));z-index:9;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*max(18px,env(safe-area-inset-left))) 0;padding:8px max(18px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .qnav::-webkit-scrollbar{display:none}
@@ -498,7 +522,11 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
   <div class="dbody pick">
     <p class="note">Tick the lines to keep, or select any text in the article and tap the quill.</p>
     <div id="pickList"></div>
-    <div class="pickbar"><button class="go" id="pickSave" type="button">Keep these lines</button></div>
+    <div class="pickbar">
+      <div class="pickthr"><label for="pickThread">Thread</label><select id="pickThread"></select></div>
+      <input id="pickNew" placeholder="Name the new thread" aria-label="Name of the new thread" autocomplete="off" maxlength="80" hidden>
+      <button class="go" id="pickSave" type="button">Keep these lines</button>
+    </div>
   </div>
 </dialog>
 
@@ -519,7 +547,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 
 <script>
 {
-const APP_VERSION='2026-12-21 21:26';
+const APP_VERSION='2026-12-21 21:37';
 const W='https://en.wikipedia.org';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -642,7 +670,7 @@ function toast(msg,undo,label='Undo'){
   const t=document.createElement('div');t.className='toast';t.innerHTML=`<span></span>${undo?'<button></button>':''}`;if(undo)t.querySelector('button').textContent=label;
   t.querySelector('span').textContent=msg;
   if(undo)t.querySelector('button').onclick=()=>{undo();t.remove()};
-  document.body.append(t);toastTimer=setTimeout(()=>t.remove(),4000);
+  document.body.append(t);toastTimer=setTimeout(()=>t.remove(),undo?7000:4000);
 }
 
 /* ---------- article reader ---------- */
@@ -1061,6 +1089,8 @@ function ledger(){
   const mk=v=>`<span class="mk ${v>0?'up':'dn'}">${v>0?UP:DN}</span>`;
   $('#ledger').innerHTML=`
     <div class="figs"><div><b>${S.read.length}</b><span>pages read</span></div><div><b>${ups}</b><span>kept</span></div><div><b>${vs.length-ups}</b><span>set aside</span></div></div>
+    <section class="themes"><h3>What have I been reading about?</h3><p class="note">A summary of your themes, ready to paste somewhere else.</p>
+      <div class="thrw"><select id="themeSpan" aria-label="Time period">${PERIODS.map(([v,l])=>`<option value="${v}"${v==='91'?' selected':''}>${l}</option>`).join('')}</select><button class="go" type="button" data-themes>Show my themes</button></div><div id="themeOut"></div></section>
     <h3>Your favourite shelves</h3>
     ${top.length?top.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><span>${v}</span><i><span style="width:${(v/max*100).toFixed(0)}%"></span></i></div>`).join(''):'<p class="empty">Keep a few articles and your shelves will appear here.</p>'}
     <h3>Rabbit holes</h3>
@@ -1075,6 +1105,13 @@ function ledger(){
 $('#statsBtn').onclick=()=>{ledger();sdl.showModal();$('#ledger').scrollTop=0};
 $('#ledger').onclick=e=>{
   const o=e.target.closest('[data-open]');if(o){sdl.close();openOverlay(o.dataset.open);return}
+  const tb=e.target.closest('.themes button');
+  if(tb){
+    if('themes' in tb.dataset)showThemes();
+    else{ // a toast would sit behind this dialog, so the button itself confirms
+      const was=tb.textContent;navigator.clipboard.writeText('copyall' in tb.dataset?themeText:tb.dataset.copyone).then(()=>tb.textContent='Copied',()=>tb.textContent='Couldn’t copy').then(()=>setTimeout(()=>tb.textContent=was,1800));
+    }
+    return}
   if(e.target.id==='erase'){
     if(!eraseArmed){eraseArmed=true;e.target.textContent='Tap again to erase everything';return}
     for(const k of ['votes','weights','read','whims','pins','trails','depth','daily','used','rlog'])try{localStorage.removeItem('se.'+k)}catch{}
@@ -1123,8 +1160,8 @@ function bestLines(art,frac=0,n=8){
 const citeObjs=(art,ids)=>[...new Set(ids)].map(c=>art.cites[c]).filter(Boolean).map(c=>({t:c.t,u:/^https?:/.test(c.u)?c.u:''}));
 const fromArt=(art,text,ids)=>({text,kind:'wikipedia',page:art.title,url:permalink(art.title,art.rev),cites:citeObjs(art,ids)});
 function addCp(e){
-  S.cp.push({...e,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now()});
-  save('cp',S.cp);renderCp();updateQuill();refreshDailyButtons();
+  const x={...e,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now()};S.cp.push(x);
+  save('cp',S.cp);renderCp();updateQuill();refreshDailyButtons();return x;
 }
 const inCp=t=>S.cp.some(e=>e.text===t);
 
@@ -1176,21 +1213,28 @@ function openPicker(rd,best){
   pickItems=[...here,...top];
   const groups=best?[['Lines that stood out',top],['On your screen',here]]:[['On your screen',here],['Lines that stood out',top]];
   $('#pickList').innerHTML=groups.filter(([,xs])=>xs.length).map(([h,xs])=>`<h3>${h}</h3>`+xs.map(x=>`<label><input type="checkbox" value="${pickItems.indexOf(x)}"><span>${esc(x.t)}</span></label>`).join('')).join('')||'<p class="empty">No complete sentences here to keep. Try selecting some text instead.</p>';
-  pk.showModal();pk.scrollTop=0;
+  drawPickThreads();pk.showModal();pk.scrollTop=0;
 }
+function drawPickThreads(){
+  $('#pickThread').innerHTML='<option value="">None</option>'+S.threads.slice().sort((a,b)=>lastAt(b)-lastAt(a)).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')+'<option value="+">New thread…</option>';
+  $('#pickNew').hidden=true;$('#pickNew').value='';
+}
+$('#pickThread').onchange=e=>{const n=e.target.value==='+';$('#pickNew').hidden=!n;if(n)$('#pickNew').focus()};
 $('#pickSave').onclick=()=>{
   const ch=[...pk.querySelectorAll('input:checked')].map(i=>pickItems[+i.value]).sort((a,b)=>(a.seq??1e9)-(b.seq??1e9));
   pk.close();if(!ch.length)return;
   const groups=[];for(const x of ch){const g=groups[groups.length-1];if(g&&x.seq!=null&&g[g.length-1].seq===x.seq-1)g.push(x);else groups.push([x])}
-  countRead(pickRd);groups.forEach(g=>addCp(fromArt(pickRd._art,g.map(x=>x.t).join(' '),g.flatMap(x=>x.cites))));
-  toast(groups.length>1?`Added ${groups.length} entries to your commonplace`:'Added to your commonplace',viewCp,'View');
+  countRead(pickRd);const kept=groups.map(g=>addCp(fromArt(pickRd._art,g.map(x=>x.t).join(' '),g.flatMap(x=>x.cites))));
+  const tv=$('#pickThread').value,th=tv==='+'?newThread($('#pickNew').value):S.threads.find(t=>t.id===tv);
+  if(th)kept.forEach(x=>setTie(th,{k:'cp',id:x.id},true));
+  toast((groups.length>1?`Added ${groups.length} entries to your commonplace`:'Added to your commonplace')+(th?` and “${th.name}”`:''),viewCp,'View');
 };
 for(const [bar,rd] of [['#sbar',sr],['#obar',or]]){
   const q=$(bar+' .q');let held=null;
   q.addEventListener('pointerdown',()=>{held=grabSel(rd)});
   q.onclick=()=>{
     if(!rd._art)return;const r=held||grabSel(rd);held=null;
-    if(r){const e=selEntry(rd,r);if(e.text.length>2){addCp(e);countRead(rd);getSelection()?.removeAllRanges();selCache=null;toast('Added to your commonplace',viewCp,'View');return}}
+    if(r){const e=selEntry(rd,r);if(e.text.length>2){const x=addCp(e);countRead(rd);getSelection()?.removeAllRanges();selCache=null;toast('Added to your commonplace',()=>openTie({k:'cp',id:x.id},x.text),'Tie to a thread');return}}
     openPicker(rd,false);
   };
 }
@@ -1644,6 +1688,7 @@ function renderThreads(){
       :`<button type="button" class="pg" data-open="${esc(x.page)}">${esc(x.page)}</button>${x.desc?`<p class="kind">${esc(x.desc)}</p>`:''}`}
       <button type="button" class="untie" data-untie>Untie</button></li>`).join('')}</ol>
     ${xs.length?'':'<p class="empty">Nothing tied yet. Use “Tie to a thread” at the end of an article, on a commonplace line, or on a journal note.</p>'}
+    <div class="more" id="moreBox"><div class="acts"><button type="button" class="pri" data-more>Find more for this thread</button></div></div>
     <form class="tthought" data-thought><label>What connects these?<textarea placeholder="A thought about this thread. It’s added to today’s journal too."></textarea></label><button class="go" type="submit">Add thought</button></form>`;
 }
 $('#nbThreads').onsubmit=e=>{
@@ -1660,7 +1705,10 @@ $('#nbThreads').onclick=e=>{
   if(b.dataset.open){openOverlay(b.dataset.open);return}
   if('back' in b.dataset){curThread=null;renderThreads();scrollTo(0,0);return}
   const n=S.threads.findIndex(t=>t.id===curThread),t=S.threads[n];if(!t)return;
-  if('untie' in b.dataset){
+  if('more' in b.dataset)findMore(t);
+  else if(b.dataset.addpg){setTie(t,{k:'page',id:b.dataset.addpg,desc:b.dataset.desc},true);const keep=$('#moreBox').innerHTML;renderThreads();$('#moreBox').innerHTML=keep;
+    const x=[...document.querySelectorAll('#moreBox .tie1')].find(y=>y.dataset.addpg===b.dataset.addpg);x.textContent='Tied';x.disabled=true}
+  else if('untie' in b.dataset){
     const li=b.closest('li'),was=t.items;setTie(t,{k:li.dataset.k,id:li.dataset.id},false);renderThreads();
     toast('Untied. The original is kept.',()=>{t.items=was;saveThreads();refreshNotebook()});
   }else if('delt' in b.dataset){
@@ -1674,6 +1722,78 @@ $('#nbThreads').onclick=e=>{
     copy(t.name+'\n\n'+liveItems(t).map(({i,x})=>i.k==='cp'?asText(x):i.k==='j'?`My own words, ${longDay(x.day)}${x.page?`, about ${x.page}`:''}:\n${x.text}`:`Page: ${x.page}${x.desc?` (${x.desc})`:''}\n${permalink(x.page)}`).join('\n\n'));
   }
 };
+// suggestions for a thread: pages Wikipedia rates as similar to the ones already in it, plus a search on its name
+const moreSeen=new Map();
+async function findMore(t){
+  const box=$('#moreBox');box.innerHTML='<p class="wait" style="padding:20px 0">Looking for pages that belong here…</p>';
+  const seen=moreSeen.get(t.id)||new Set();moreSeen.set(t.id,seen);
+  const pages=[...new Set(liveItems(t).reverse().map(({i,x})=>i.k==='cp'&&x.kind!=='wikipedia'?null:x.page).filter(Boolean))].slice(0,4);
+  const have=new Set(pages);t.items.forEach(i=>i.k==='page'&&have.add(i.id));
+  const got=await Promise.all([fromSearch(t.name,0,20).then(cs=>tag(cs,`Mentions “${t.name}”`)),...pages.map(q=>fromSearch('morelike:'+q,0,20).then(cs=>tag(cs,`Similar to ${q}`)))].map(x=>x.catch(()=>null)));
+  if(curThread!==t.id||!$('#moreBox'))return;
+  const out=[];
+  for(let i=0;i<20&&out.length<6;i++)for(const l of got){const c=l?.[i];if(c&&out.length<6&&!have.has(c.title)&&!seen.has(c.title)&&!BORING.test(c.title)){seen.add(c.title);out.push(c)}}
+  const failed=got.every(x=>!x);
+  $('#moreBox').innerHTML=`<h3>Might belong here</h3>${out.map(c=>`<div class="sug"><div><button type="button" class="pg" data-open="${esc(c.title)}">${esc(c.title)}</button><p>${esc([c.why,c.desc].filter(Boolean).join(' · '))}</p></div><button type="button" class="tie1" data-addpg="${esc(c.title)}" data-desc="${esc(c.desc||'')}">Tie</button></div>`).join('')||`<p>${failed?'Couldn’t reach Wikipedia just now.':'Nothing new to suggest. Tying a few more pages gives it more to go on.'}</p>`}<div class="acts"><button type="button" data-more>${failed?'Try again':'Show others'}</button></div>`;
+  if(!out.length)seen.clear();
+}
+
+/* ---------- reading themes: a summary to take elsewhere ---------- */
+// groups the pages you've read by the subject categories Wikipedia's editors gave them
+const PERIODS=[['30','Last month'],['91','Last 3 months'],['365','Last year'],['0','Everything']];
+const catCache=new Map();
+async function catsFor(ts){
+  const need=ts.filter(t=>!catCache.has(t)),jobs=[];
+  for(let i=0;i<need.length;i+=40)jobs.push(need.slice(i,i+40));
+  await Promise.all(jobs.map(async part=>{
+    const back={},acc=Object.fromEntries(part.map(t=>[t,[]]));let cont={};
+    for(let n=0;n<8;n++){
+      const j=await api({prop:'categories',titles:part.join('|'),clshow:'!hidden',cllimit:'max',redirects:1,...cont});
+      for(const r of [...(j.query?.normalized||[]),...(j.query?.redirects||[])])back[r.to]=back[r.from]||r.from;
+      for(const pg of j.query?.pages||[])(acc[pg.title]||acc[back[pg.title]])?.push(...(pg.categories||[]).map(c=>c.title.replace(/^Category:/,'')).filter(c=>!JUNK.test(c)));
+      if(!j.continue)break;cont=j.continue;
+    }
+    for(const t of part)catCache.set(t,acc[t]);
+  }));
+}
+const DULL=/\b(births|deaths|people|alumni|recipients|burials|members|fellows|establishments|disestablishments|introductions|eponyms|terminology|concepts|names|words|phrases|emigrants|descent|winners|awards|faculty|debut|endings|beginnings|century)\b/i;
+function themeNames(c){
+  const x=c.replace(/^\d+(st|nd|rd|th)-century (BC )?/i,'').replace(/^\d{3,4}s? /,'').replace(/ \([^)]*\)$/,'');
+  const head=x.split(/ (?:of|in|by|from|for|at|on|about|to|with|set|established|completed|built|based) /)[0].trim();
+  const out=[x,head,head.split(' ').pop()].map(y=>y.trim()).filter(y=>y.length>3&&!/\d/.test(y)&&!DULL.test(y));
+  return [...new Set(out.map(y=>y[0].toUpperCase()+y.slice(1)))];
+}
+function groupThemes(ts){
+  const m=new Map();
+  for(const t of ts)for(const n of new Set((catCache.get(t)||[]).flatMap(themeNames)))m.has(n)?m.get(n).push(t):m.set(n,[t]);
+  // prefer names covering more pages, and fuller names over single words; skip groups that mostly repeat one already chosen
+  const xs=[...m].filter(([,p])=>p.length>1).map(([n,p])=>({n,p,s:p.length+(n.includes(' ')?.5:0)})).sort((a,b)=>b.s-a.s||a.n.length-b.n.length);
+  const out=[],done=new Set();
+  for(const x of xs){const fresh=x.p.filter(t=>!done.has(t)).length;if(fresh<Math.max(1,x.p.length*.5))continue;out.push(x);x.p.forEach(t=>done.add(t));if(out.length>=8)break}
+  return out;
+}
+let themeText='';
+async function showThemes(){
+  const box=$('#themeOut'),sel=$('#themeSpan'),span=+sel.value,label=sel.selectedOptions[0].textContent.toLowerCase();
+  const since=span?Date.now()-span*864e5:0,inSpan=t=>t>=since;
+  const all=[...new Set([...S.rlog.filter(r=>inSpan(fromDk(r.d).getTime()+432e5)).map(r=>r.t).reverse(),...(span?[]:S.read.slice().reverse())])],ts=all.slice(0,400);
+  box.innerHTML='<p class="note">Sorting what you’ve read…</p>';
+  let groups=[],failed=false;try{await catsFor(ts);groups=groupThemes(ts)}catch{failed=true}
+  if(!box.isConnected||+sel.value!==span)return;
+  const ths=S.threads.filter(t=>inSpan(lastAt(t))).sort((a,b)=>b.items.length-a.items.length);
+  // journal notes steer For you too, but their words stay out of anything meant for sharing
+  const cur=[...new Set(S.whims.filter(w=>w.src!=='journal'&&inSpan(w.at)).map(w=>w.text.trim()))].slice(-10).reverse();
+  const row=(n,sub)=>`<div class="theme"><div>${esc(n)}<small>${esc(sub)}</small></div><button type="button" data-copyone="${esc(n)}">Copy</button></div>`;
+  const eg=p=>p.slice(0,3).join(', ');
+  themeText=[`What I’ve been exploring (${label}), from my reading app Ex Libris.`,
+    ths.length&&'Themes I’m following:\n'+ths.map(t=>'- '+t.name).join('\n'),
+    groups.length&&'I’ve read several Wikipedia pages on:\n'+groups.map(g=>`- ${g.n} (${g.p.length} pages, e.g. ${eg(g.p)})`).join('\n'),
+    cur.length&&'I’ve been curious about:\n'+cur.map(c=>'- '+c).join('\n')].filter(Boolean).join('\n\n');
+  const any=ths.length||groups.length||cur.length;
+  box.innerHTML=(failed?'<p class="note">Couldn’t reach Wikipedia to sort your pages just now.</p>':`<p class="note">From ${ts.length} page${ts.length===1?'':'s'} read${all.length>ts.length?' (your most recent)':''}.${groups.length?'':' Not enough on any one subject yet to call it a theme.'}</p>`)
+    +ths.map(t=>row(t.name,'A thread you’re following')).join('')+groups.map(g=>row(g.n,`${g.p.length} pages: ${eg(g.p)}${g.p.length>3?'…':''}`)).join('')+cur.map(c=>row(c,'You were curious about this')).join('')
+    +(any?'<div class="acts"><button type="button" class="pri" data-copyall>Copy the whole summary</button></div>':'');
+}
 function setSeg(n){
   for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-selected',b.dataset.seg===n);
   $('#nbJournal').hidden=n!=='journal';$('#nbCp').hidden=n!=='cp';$('#nbThreads').hidden=n!=='threads';save('nbseg',n);scrollTo(0,0);
