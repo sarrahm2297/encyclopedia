@@ -400,6 +400,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .leaf .prov li{margin:0 0 8px}.leaf .prov ol{margin:4px 0;padding-left:20px}
 .leaf .links{display:flex;flex-wrap:wrap;gap:0 18px;margin:16px 0 0}
 .leaf .links button,.leaf .links a{min-height:42px;display:inline-flex;align-items:center;font:400 18px var(--hand);color:var(--brass);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.line+.line{margin-top:20px;padding-top:4px;border-top:1px dashed var(--mut)}
+.leaf .links.whole{margin-top:14px;padding-top:6px;border-top:1.5px solid var(--ink)}
 .leaf .pno{position:absolute;left:0;right:0;bottom:16px;text-align:center;font:400 17px var(--hand);color:var(--mut)}
 .stk svg{width:100%;height:100%;stroke:#3a2f28;stroke-width:1.6;filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 1px 2px rgba(40,25,10,.4))}
 .leaf>.stk{display:block;width:72px;height:72px;margin:14px 0 0 auto;transform:rotate(7deg)}
@@ -638,7 +640,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
 <script>
 {
-const APP_VERSION='2026-12-22 11:09';
+const APP_VERSION='2026-12-22 11:14';
 const W='https://en.wikipedia.org';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1258,7 +1260,9 @@ function bestLines(art,frac=0,n=8){
 const citeObjs=(art,ids)=>[...new Set(ids)].map(c=>art.cites[c]).filter(Boolean).map(c=>({t:c.t,u:/^https?:/.test(c.u)?c.u:''}));
 const fromArt=(art,text,ids)=>({text,kind:'wikipedia',page:art.title,url:permalink(art.title,art.rev),cites:citeObjs(art,ids)});
 function addCp(e){
-  const x={...e,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:e.at||Date.now()};S.cp.push(x);cpAt=x.id;
+  const x={...e,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:e.at||Date.now()};
+  if(!x.title&&x.page){const t=S.cp.find(y=>y.page===x.page&&y.kind===x.kind&&y.title);if(t)x.title=t.title}
+  S.cp.push(x);cpAt=x.id;
   save('cp',S.cp);renderCp();updateQuill();refreshDailyButtons();return x;
 }
 const inCp=t=>S.cp.some(e=>e.text===t);
@@ -1587,12 +1591,22 @@ const STK={
 };
 const stk=k=>STK[k]?`<svg viewBox="0 0 48 48" aria-hidden="true">${STK[k]}</svg>`:'';
 
-let cpAt='index',cpEdit=null,cpDraft={},cpOrder=load('cporder','time'),cpQ='';
+let cpAt='index',cpEdit=null,cpMode='all',cpDraft={},cpOrder=load('cporder','time'),cpQ='';
 const byTime=()=>S.cp.slice().sort((a,b)=>a.at-b.at); // page numbers follow the order you wrote things in
 const idOf=k=>k.split('@')[0];
-const inCat=id=>byTime().filter(e=>{const cs=catsOf(e);return id?cs.some(c=>c.id===id):!cs.length});
+// lines with the same heading are one entry on one page: {id: its first line, items, head, cats: all of theirs}
+const headKey=e=>{const h=e.title||e.page;return h?h.trim().toLowerCase().replace(/\s+/g,' '):'#'+e.id};
+function entries(){
+  const m=new Map();
+  for(const e of byTime()){const k=headKey(e),g=m.get(k);
+    if(g){g.items.push(e);g.cats=[...new Set([...g.cats,...(e.cats||[])])];g.st||=e.st}
+    else m.set(k,{id:e.id,items:[e],head:headOf(e),cats:[...(e.cats||[])],st:e.st,at:e.at})}
+  return [...m.values()];
+}
+const entryOf=id=>entries().find(g=>g.items.some(e=>e.id===id));
+const inCat=id=>entries().filter(g=>{const cs=catsOf(g);return id?cs.some(c=>c.id===id):!cs.length});
 const catGroups=()=>[...S.cats,null].map(c=>({c,xs:inCat(c?.id)})).filter(g=>g.xs.length);
-const cpKeys=()=>cpOrder==='cat'?catGroups().flatMap(g=>g.xs.map(e=>e.id+'@'+(g.c?.id||''))):byTime().map(e=>e.id);
+const cpKeys=()=>cpOrder==='cat'?catGroups().flatMap(g=>g.xs.map(e=>e.id+'@'+(g.c?.id||''))):entries().map(e=>e.id);
 const cpSeq=()=>['index','contents',...cpKeys(),'write'];
 const headOf=e=>e.title||e.page||e.attrib||(e.text.length>46?e.text.slice(0,46).replace(/\s+\S*$/,'')+'…':e.text);
 function sourceHTML(e){
@@ -1601,31 +1615,31 @@ function sourceHTML(e){
   const n=e.cites?.length;
   return `<div class="prov">From Wikipedia’s article ${a(e.url,`<em>${esc(e.page)}</em>`)}.${n?`<details><summary>${n===1?'The source':`The ${n} sources`} Wikipedia cites</summary><ol>${e.cites.map(c=>`<li>${esc(c.t)}${c.u?' '+a(c.u,'Open source'):''}</li>`).join('')}</ol></details>`:' No citation given for this line.'}</div>`;
 }
-function pageForm(e){
-  const isNew=!e,d=cpDraft,own=isNew||e.kind==='own';
-  return `<div class="ttlrow"><h3>${isNew?'A new page':'Edit this page'}</h3></div><form class="pform" id="ownForm">
-    <label>Heading<input name="title" maxlength="90" placeholder="${isNew?'e.g. The paradox of tolerance':esc(headOf(e))}" value="${esc(d.title)}"></label>
+function pageForm(e,mode='all'){
+  const isNew=!e,d=cpDraft,own=isNew||(e.kind==='own'&&mode!=='page'),top=mode!=='line';
+  return `<div class="ttlrow"><h3>${isNew?'A new page':top?'Edit this page':'Edit this note'}</h3></div><form class="pform" id="ownForm">
+    ${top?`<label>Heading<input name="title" maxlength="90" placeholder="${isNew?'e.g. The paradox of tolerance':esc(headOf(e))}" value="${esc(d.title)}"></label>`:''}
     ${own?`<label>What it says<textarea name="text" id="ownText" placeholder="A quote, a lyric, or your own notes">${esc(d.text)}</textarea></label>
     <label>Source<input name="src" id="ownSrc" placeholder="Author, work, page or track" value="${esc(d.src)}"></label>
     <label>Date written<input type="date" name="day" max="${dk(Date.now())}" value="${esc(d.day)}"></label>`:''}
-    <fieldset><legend>Categories (as many as fit)</legend><div class="cchips">${catChips(d.cats)}</div></fieldset>
+    ${top?`<fieldset><legend>Categories (as many as fit)</legend><div class="cchips">${catChips(d.cats)}</div></fieldset>
     <input name="newcat" aria-label="Add a new category" placeholder="Or add a new category" maxlength="40" value="${esc(d.newcat)}">
-    <fieldset><legend>Sticker</legend><div class="stks stk">${Object.keys(STK).map(k=>`<button type="button" data-stk="${k}" aria-label="${k}" aria-pressed="${d.st===k}">${stk(k)}</button>`).join('')}</div></fieldset>
+    <fieldset><legend>Sticker</legend><div class="stks stk">${Object.keys(STK).map(k=>`<button type="button" data-stk="${k}" aria-label="${k}" aria-pressed="${d.st===k}">${stk(k)}</button>`).join('')}</div></fieldset>`:''}
     <div class="acts"><button class="pri" type="submit">${isNew?'Add this page':'Save'}</button>${isNew?'':'<button type="button" data-cancel>Cancel</button>'}</div></form>`;
 }
 const blankDraft=()=>({title:'',text:'',src:'',day:dk(Date.now()),cats:[],newcat:'',st:''});
 let writeDraft=null;
 function tocHTML(){
-  const q=cpQ.trim().toLowerCase(),nums=new Map(byTime().map((e,i)=>[e.id,i+1]));
-  const hit=e=>!q||[headOf(e),e.text,e.page,e.attrib,e.src,e.sec,...catsOf(e).map(c=>c.name)].join(' ').toLowerCase().includes(q);
-  const row=(e,k)=>`<button type="button" data-goto="${esc(k)}">${dotsHTML(catsOf(e))}<span class="tt">${esc(headOf(e))}</span><small>${nums.get(e.id)}</small></button>`;
+  const q=cpQ.trim().toLowerCase(),nums=new Map(entries().map((e,i)=>[e.id,i+1]));
+  const hit=g=>!q||[g.head,...g.items.flatMap(e=>[e.text,e.page,e.attrib,e.src,e.sec]),...catsOf(g).map(c=>c.name)].join(' ').toLowerCase().includes(q);
+  const row=(e,k)=>`<button type="button" data-goto="${esc(k)}">${dotsHTML(catsOf(e))}<span class="tt">${esc(e.head)}</span><small>${nums.get(e.id)}</small></button>`;
   const out=cpOrder==='cat'
     ?catGroups().map(({c,xs})=>{const ys=xs.filter(hit);return ys.length?`<h4>${dotHTML(c)}${esc(c?.name||'No category yet')}</h4>`+ys.map(e=>row(e,e.id+'@'+(c?.id||''))).join(''):''}).join('')
-    :byTime().filter(hit).map(e=>row(e,e.id)).join('');
+    :entries().filter(hit).map(e=>row(e,e.id)).join('');
   return out||`<p class="empty">${q?'Nothing matches.':'Nothing written yet.'}</p>`;
 }
 function leafHTML(){
-  const n=S.cp.length;
+  const n=entries().length;
   if(cpAt==='index'){
     const cnt=id=>inCat(id).length,none=cnt('');
     return `<h3>Index.</h3><div class="frame">${S.cats.map(c=>`<button type="button" data-cat="${esc(c.id)}">${dotHTML(c)}<span>${esc(c.name)}</span><small>${cnt(c.id)||''}</small></button>`).join('')}${none?`<button type="button" data-cat="">${dotHTML()}<span>No category yet</span><small>${none}</small></button>`:''}</div>
@@ -1635,15 +1649,17 @@ function leafHTML(){
   }
   if(cpAt==='contents')return `<div class="ttlrow"><h3>Contents</h3></div>${n>3?`<input id="cpq" type="search" placeholder="Search your commonplace…" autocomplete="off" value="${esc(cpQ)}">`:''}<div class="toclist">${tocHTML()}</div>${n?'<div class="links"><button type="button" id="cpCopyAll">Copy all as text</button></div>':''}`;
   if(cpAt==='write'){cpDraft=writeDraft??=blankDraft();return pageForm(null)}
-  const e=S.cp.find(x=>x.id===idOf(cpAt));
-  if(cpEdit===e.id)return pageForm(e);
-  const cs=catsOf(e),names=cs.map(c=>c.name).join(', '),d=fromDk(dk(e.at)).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
-  return `<div class="ttlrow"><h3>${esc(headOf(e))}</h3><button type="button" data-edit aria-label="${cs.length?`Categories: ${esc(names)}. Change them`:'Choose categories'}">${dotsHTML(cs)}</button></div>
-    <p class="meta">${d}${names?' · '+esc(names):''}</p><blockquote>${esc(e.text)}</blockquote>${sourceHTML(e)}${tiesHTML('cp',e.id)}${e.st&&STK[e.st]?`<div class="stk">${stk(e.st)}</div>`:''}
-    <div class="links"><button type="button" data-edit>Edit</button><button type="button" data-tie>Thread</button>${e.kind==='wikipedia'?'<button type="button" data-ctx>Read in context</button>':e.kind==='wikiquote'?`<a href="${esc(e.anchor||e.url)}" target="_blank" rel="noopener">See it on Wikiquote</a>`:''}<button type="button" data-copy>Copy</button><button type="button" data-del>Remove</button></div>
-    <span class="pno">${byTime().findIndex(x=>x.id===e.id)+1}</span>`;
+  const g=entryOf(idOf(cpAt)),many=g.items.length>1;
+  if(cpEdit)return pageForm(S.cp.find(x=>x.id===cpEdit),cpMode);
+  const cs=catsOf(g),names=cs.map(c=>c.name).join(', '),date=t=>fromDk(dk(t)).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+  const line=(e,i)=>`<div class="line" data-line="${esc(e.id)}">${i&&dk(e.at)!==dk(g.items[i-1].at)?`<p class="meta">Added ${date(e.at)}</p>`:''}<blockquote>${esc(e.text)}</blockquote>${sourceHTML(e)}${tiesHTML('cp',e.id)}
+    <div class="links">${!many||e.kind==='own'?'<button type="button" data-edit>Edit</button>':''}<button type="button" data-tie>Thread</button>${e.kind==='wikipedia'?'<button type="button" data-ctx>Read in context</button>':e.kind==='wikiquote'?`<a href="${esc(e.anchor||e.url)}" target="_blank" rel="noopener">See it on Wikiquote</a>`:''}<button type="button" data-copy>Copy</button><button type="button" data-del>Remove</button></div></div>`;
+  return `<div class="ttlrow"><h3>${esc(g.head)}</h3><button type="button" data-edit aria-label="${cs.length?`Categories: ${esc(names)}. Change them`:'Choose categories'}">${dotsHTML(cs)}</button></div>
+    <p class="meta">${date(g.at)}${names?' · '+esc(names):''}</p>${g.items.map(line).join('')}${many?'<div class="links whole"><button type="button" data-edit>Edit heading, categories or sticker</button></div>':''}${g.st&&STK[g.st]?`<div class="stk">${stk(g.st)}</div>`:''}
+    <span class="pno">${entries().findIndex(x=>x.id===g.id)+1}</span>`;
 }
 function renderCp(){
+  if(!['index','contents','write'].includes(cpAt)){const g=entryOf(idOf(cpAt));if(g)cpAt=cpAt.includes('@')?g.id+'@'+cpAt.split('@')[1]:g.id}
   const seq=cpSeq();if(!seq.includes(cpAt))cpAt=seq.find(k=>idOf(k)===idOf(cpAt))||'index';
   const el=$('#cpList'),i=seq.indexOf(cpAt),entry=i>1&&i<seq.length-1;
   el.className='leaf'+(cpAt==='index'?' ixp':'')+(entry?' entry':'');entry?el.dataset.id=idOf(cpAt):delete el.dataset.id;
@@ -1675,13 +1691,16 @@ $('#cpBook').addEventListener('input',e=>{
   if(!e.target.name)return;cpDraft[e.target.name]=e.target.value;
 });
 $('#cpBook').onsubmit=e=>{
-  e.preventDefault();const d=cpDraft,x=cpEdit&&S.cp.find(x=>x.id===cpEdit),own=!x||x.kind==='own';
+  e.preventDefault();const d=cpDraft,x=cpEdit&&S.cp.find(x=>x.id===cpEdit),own=!x||(x.kind==='own'&&cpMode!=='page');
   const title=d.title.trim(),text=d.text.trim();
   if(own&&!text){toast('Write something on the page first');$('#ownText').focus();return}
   const extra=newCat(d.newcat)?.id,all=[...new Set([...d.cats,extra])].filter(Boolean),cats=all.length?all:undefined,st=d.st||undefined;
   const when=k=>k===dk(Date.now())?Date.now():fromDk(k).getTime();
   if(x){
-    Object.assign(x,{title:title||undefined,cats,st});
+    if(cpMode!=='line'){
+      const g=entryOf(x.id),keep=g.items.length>1&&!title&&g.items.some(y=>!y.page); // clearing the heading mustn't scatter notes that share only that
+      for(const y of g.items)Object.assign(y,{title:keep?g.head:title||undefined,cats,st});
+    }
     if(own){x.text=text;x.src=d.src.trim();if(d.day&&d.day!==dk(x.at))x.at=when(d.day)}
     save('cp',S.cp);cpEdit=null;renderCp();refreshDailyButtons();toast('Page saved');
   }else{
@@ -1698,17 +1717,17 @@ $('#cpBook').onclick=e=>{
     const f=inCat(D.cat)[0];if(!f){toast('No pages in this category yet');return}
     cpOrder='cat';save('cporder',cpOrder);turnTo(f.id+'@'+D.cat);return}
   if(D.tick){const on=!cpDraft.cats.includes(D.tick);cpDraft.cats=on?[...cpDraft.cats,D.tick]:cpDraft.cats.filter(x=>x!==D.tick);b.setAttribute('aria-pressed',on);return}
-  if(b.id==='cpCopyAll'){copy(byTime().map(asText).join('\n\n'));return}
+  if(b.id==='cpCopyAll'){copy(entries().flatMap(g=>g.items).map(asText).join('\n\n'));return}
   if(D.stk){cpDraft.st=cpDraft.st===D.stk?'':D.stk;for(const y of document.querySelectorAll('.stks button'))y.setAttribute('aria-pressed',y.dataset.stk===cpDraft.st);return}
   if('cancel' in D){cpEdit=null;renderCp();return}
-  const i=S.cp.findIndex(x=>x.id===idOf(cpAt)),x=S.cp[i];if(!x)return;
+  const lid=b.closest('[data-line]')?.dataset.line,i=S.cp.findIndex(x=>x.id===(lid||idOf(cpAt))),x=S.cp[i];if(!x)return;
   if('copy' in D)copy(asText(x));
-  else if('edit' in D){cpEdit=x.id;cpDraft={title:x.title||'',text:x.text,src:x.src||'',day:dk(x.at),cats:catsOf(x).map(c=>c.id),newcat:'',st:x.st||''};renderCp()}
+  else if('edit' in D){const g=entryOf(x.id);cpEdit=x.id;cpMode=g.items.length<2?'all':lid?'line':'page';cpDraft={title:x.title||'',text:x.text,src:x.src||'',day:dk(x.at),cats:catsOf(g).map(c=>c.id),newcat:'',st:g.st||''};renderCp();const top=$('#cpBook').getBoundingClientRect().top;if(top<60)scrollBy(0,top-76)}
   else if('tie' in D)openTie({k:'cp',id:x.id},x.text);
   else if('ctx' in D)openOverlay(x.page,null,x.text);
   else if('del' in D){
-    const s=cpSeq(),k=s.indexOf(cpAt),other=y=>idOf(y)!==x.id;S.cp.splice(i,1);save('cp',S.cp);cpAt=s.slice(k+1,-1).find(other)||s.slice(0,k).reverse().find(other);renderCp();refreshDailyButtons();updateQuill();
-    toast('Page removed',()=>{S.cp.splice(i,0,x);save('cp',S.cp);cpAt=x.id;renderCp();refreshDailyButtons()});
+    const g=entryOf(x.id),rest=g.items.find(y=>y!==x),s=cpSeq(),k=s.indexOf(cpAt),other=y=>idOf(y)!==g.id;S.cp.splice(i,1);save('cp',S.cp);cpAt=rest?rest.id+(cpAt.includes('@')?'@'+cpAt.split('@')[1]:''):s.slice(k+1,-1).find(other)||s.slice(0,k).reverse().find(other);renderCp();refreshDailyButtons();updateQuill();
+    toast(rest?'Line removed':'Page removed',()=>{S.cp.splice(i,0,x);save('cp',S.cp);cpAt=x.id;renderCp();refreshDailyButtons()});
   }
 };
 function drawCats(){$('#catRows').innerHTML=S.cats.map(c=>`<div class="catr" data-id="${esc(c.id)}"><input type="color" value="${esc(c.color)}" aria-label="Colour for ${esc(c.name)}"><input value="${esc(c.name)}" maxlength="40" aria-label="Category name"><button type="button" aria-label="Remove ${esc(c.name)}">×</button></div>`).join('')}
@@ -2078,7 +2097,7 @@ function setSeg(n){
   if(n==='cp')renderCp();else if(n==='threads'){curThread=null;renderThreads()}else openJournal();
 }
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-seg]');b&&setSeg(b.dataset.seg)};
-const viewCp=()=>{closeAllForView();setTab('journal');setSeg('cp')};
+const viewCp=()=>{closeAllForView();setTab('journal');setSeg('cp');const id=S.cp[S.cp.length-1]?.id,l=document.querySelector(`#cpList [data-line="${id}"]`);if(l?.previousElementSibling?.matches('.line'))l.scrollIntoView({block:'center'})};
 function closeAllForView(){dayBack=null;document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(!ov.hidden){const n=history.state?.se||0;closeOverlay();if(n)history.go(-n)}}
 let lookText='',lookT=0;
 document.addEventListener('selectionchange',()=>{
