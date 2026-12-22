@@ -382,7 +382,17 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .leaf .ttlrow h3{flex:1}
 .dot2{flex:none;display:inline-block;width:26px;height:26px;border-radius:50%;box-shadow:0 1px 2px rgba(50,35,20,.35)}
 .dot2.none{box-shadow:none;border:1.5px dashed var(--mut)}
-.leaf .ttlrow button{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;display:grid;place-items:center}
+.leaf .ttlrow button{flex:none;min-width:44px;height:44px;margin:-6px -8px -6px 0;display:grid;place-items:center}
+.dots{display:inline-flex;flex:none}
+.dots .dot2+.dot2{margin-left:-9px;box-shadow:0 0 0 1.5px var(--bg),0 1px 2px rgba(50,35,20,.35)}
+.toclist .dots .dot2+.dot2{margin-left:-5px}
+.cchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cchip{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:4px 14px 4px 10px;border:1px solid var(--line);border-radius:21px;font-size:16px;line-height:1.2;color:var(--ink);text-align:left}
+.cchip .dot2{width:18px;height:18px}
+.cchip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--bg2)}
+.pickcats{margin-bottom:10px}
+.pickcats summary{cursor:pointer;min-height:44px;padding:8px 0;font-size:17px;color:var(--mut)}
+.pickcats .cchips{max-height:38vh;overflow:auto;padding:2px}
 .leaf .meta{margin:8px 0 0;font:400 17px/1.3 var(--hand);color:var(--mut)}
 .leaf blockquote{margin:18px 0 0;font-size:20px;line-height:1.6;white-space:pre-line}
 .leaf .prov{font-size:16px}
@@ -406,7 +416,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .toclist h4 .dot2{width:18px;height:18px}
 .toclist button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 0;text-align:left;border-bottom:1px solid var(--line);font-size:18px;line-height:1.3}
 .toclist button .dot2{width:14px;height:14px}
-.toclist button span:nth-child(2){flex:1}
+.toclist button .tt{flex:1}
 .toclist button small{font:400 17px var(--hand);color:var(--mut)}
 #cpq{width:100%;margin:16px 0 4px;font-size:16px;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:2px}
 .pform{display:grid;gap:14px;margin-top:16px}
@@ -589,7 +599,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <p class="note">Tick the lines to keep, or select any text in the article and tap the quill.</p>
     <div id="pickList"></div>
     <div class="pickbar">
-      <div class="pickthr"><label for="pickCat">Category</label><select id="pickCat"></select></div>
+      <details class="pickcats"><summary>Categories<span id="pickCatN"></span></summary><div class="cchips" id="pickCat"></div></details>
       <div class="pickthr"><label for="pickThread">Thread</label><select id="pickThread"></select></div>
       <input id="pickNew" placeholder="Name the new thread" aria-label="Name of the new thread" autocomplete="off" maxlength="80" hidden>
       <button class="go" id="pickSave" type="button">Keep these lines</button>
@@ -628,7 +638,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
 <script>
 {
-const APP_VERSION='2026-12-22 09:43';
+const APP_VERSION='2026-12-22 09:56';
 const W='https://en.wikipedia.org';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1303,8 +1313,14 @@ function openPicker(rd,best){
   $('#pickList').innerHTML=groups.filter(([,xs])=>xs.length).map(([h,xs])=>`<h3>${h}</h3>`+xs.map(x=>`<label><input type="checkbox" value="${pickItems.indexOf(x)}"><span>${esc(x.t)}</span></label>`).join('')).join('')||'<p class="empty">No complete sentences here to keep. Try selecting some text instead.</p>';
   drawPickThreads();pk.showModal();pk.scrollTop=0;
 }
+let pickCats=[];
+$('#pickCat').onclick=e=>{
+  const b=e.target.closest('[data-tick]');if(!b)return;const id=b.dataset.tick,on=!pickCats.includes(id);
+  pickCats=on?[...pickCats,id]:pickCats.filter(x=>x!==id);b.setAttribute('aria-pressed',on);
+  $('#pickCatN').textContent=pickCats.length?': '+S.cats.filter(c=>pickCats.includes(c.id)).map(c=>c.name).join(', '):'';
+};
 function drawPickThreads(){
-  $('#pickCat').innerHTML=catOptions('');
+  pickCats=[];$('#pickCat').innerHTML=catChips([]);$('#pickCatN').textContent='';pk.querySelector('.pickcats').open=false;
   $('#pickThread').innerHTML='<option value="">None</option>'+S.threads.slice().sort((a,b)=>lastAt(b)-lastAt(a)).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')+'<option value="+">New thread…</option>';
   $('#pickNew').hidden=true;$('#pickNew').value='';
 }
@@ -1313,7 +1329,7 @@ $('#pickSave').onclick=()=>{
   const ch=[...pk.querySelectorAll('input:checked')].map(i=>pickItems[+i.value]).sort((a,b)=>(a.seq??1e9)-(b.seq??1e9));
   pk.close();if(!ch.length)return;
   const groups=[];for(const x of ch){const g=groups[groups.length-1];if(g&&x.seq!=null&&g[g.length-1].seq===x.seq-1)g.push(x);else groups.push([x])}
-  countRead(pickRd);const kept=groups.map(g=>addCp({...fromArt(pickRd._art,g.map(x=>x.t).join(' '),g.flatMap(x=>x.cites)),cat:$('#pickCat').value||undefined}));
+  countRead(pickRd);const kept=groups.map(g=>addCp({...fromArt(pickRd._art,g.map(x=>x.t).join(' '),g.flatMap(x=>x.cites)),cats:pickCats.length?[...pickCats]:undefined}));
   const tv=$('#pickThread').value,th=tv==='+'?newThread($('#pickNew').value):S.threads.find(t=>t.id===tv);
   if(th)kept.forEach(x=>setTie(th,{k:'cp',id:x.id},true));
   toast((groups.length>1?`Added ${groups.length} entries to your commonplace`:'Added to your commonplace')+(th?` and “${th.name}”`:''),viewCp,'View');
@@ -1523,9 +1539,12 @@ const CATS0=[['Art & literature','#cba998'],['Nature','#5f8a74'],['Quotes & lyri
 const PALETTE=['#b7738f','#4f8f94','#c79a5b','#7a6aa6','#94534d','#6d7f4c'];
 S.cats=load('cats',null)||CATS0.map(([name,color],i)=>({id:'c'+i,name,color}));
 const saveCats=()=>save('cats',S.cats);
-const catOf=e=>S.cats.find(c=>c.id===e.cat);
+// an entry can carry several categories; earlier versions stored just one
+{let moved=false;for(const e of S.cp)if('cat' in e){if(e.cat&&!e.cats)e.cats=[e.cat];delete e.cat;moved=true}if(moved)save('cp',S.cp)}
+const catsOf=e=>S.cats.filter(c=>e.cats?.includes(c.id));
 const dotHTML=c=>c?`<span class="dot2" style="background:${esc(c.color)}"></span>`:'<span class="dot2 none"></span>';
-const catOptions=(sel,add)=>`<option value="">None yet</option>${S.cats.map(c=>`<option value="${esc(c.id)}"${c.id===sel?' selected':''}>${esc(c.name)}</option>`).join('')}${add?`<option value="+"${sel==='+'?' selected':''}>New category…</option>`:''}`;
+const dotsHTML=cs=>cs.length?`<span class="dots">${cs.map(dotHTML).join('')}</span>`:dotHTML();
+const catChips=sel=>S.cats.map(c=>`<button type="button" class="cchip" data-tick="${esc(c.id)}" aria-pressed="${sel.includes(c.id)}">${dotHTML(c)}${esc(c.name)}</button>`).join('');
 function newCat(name){
   name=name.trim();if(!name)return null;
   const old=S.cats.find(c=>c.name.toLowerCase()===name.toLowerCase());if(old)return old;
@@ -1549,9 +1568,11 @@ const stk=k=>STK[k]?`<svg viewBox="0 0 48 48" aria-hidden="true">${STK[k]}</svg>
 
 let cpAt='index',cpEdit=null,cpDraft={},cpOrder=load('cporder','time'),cpQ='';
 const byTime=()=>S.cp.slice().sort((a,b)=>a.at-b.at); // page numbers follow the order you wrote things in
-const catIx=e=>{const i=S.cats.findIndex(c=>c.id===e.cat);return i<0?1e6:i};
-const cpPages=()=>cpOrder==='cat'?byTime().sort((a,b)=>catIx(a)-catIx(b)):byTime();
-const cpSeq=()=>['index','contents',...cpPages().map(e=>e.id),'write'];
+const idOf=k=>k.split('@')[0];
+const inCat=id=>byTime().filter(e=>{const cs=catsOf(e);return id?cs.some(c=>c.id===id):!cs.length});
+const catGroups=()=>[...S.cats,null].map(c=>({c,xs:inCat(c?.id)})).filter(g=>g.xs.length);
+const cpKeys=()=>cpOrder==='cat'?catGroups().flatMap(g=>g.xs.map(e=>e.id+'@'+(g.c?.id||''))):byTime().map(e=>e.id);
+const cpSeq=()=>['index','contents',...cpKeys(),'write'];
 const headOf=e=>e.title||e.page||e.attrib||(e.text.length>46?e.text.slice(0,46).replace(/\s+\S*$/,'')+'…':e.text);
 function sourceHTML(e){
   const a=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
@@ -1566,26 +1587,26 @@ function pageForm(e){
     ${own?`<label>What it says<textarea name="text" id="ownText" placeholder="A quote, a lyric, or your own notes">${esc(d.text)}</textarea></label>
     <label>Source<input name="src" id="ownSrc" placeholder="Author, work, page or track" value="${esc(d.src)}"></label>
     <label>Date written<input type="date" name="day" max="${dk(Date.now())}" value="${esc(d.day)}"></label>`:''}
-    <label>Category<select name="cat">${catOptions(d.cat,true)}</select></label>
-    <input name="newcat" aria-label="Name of the new category" placeholder="Name the new category" maxlength="40" value="${esc(d.newcat)}"${d.cat==='+'?'':' hidden'}>
+    <fieldset><legend>Categories (as many as fit)</legend><div class="cchips">${catChips(d.cats)}</div></fieldset>
+    <input name="newcat" aria-label="Add a new category" placeholder="Or add a new category" maxlength="40" value="${esc(d.newcat)}">
     <fieldset><legend>Sticker</legend><div class="stks stk">${Object.keys(STK).map(k=>`<button type="button" data-stk="${k}" aria-label="${k}" aria-pressed="${d.st===k}">${stk(k)}</button>`).join('')}</div></fieldset>
     <div class="acts"><button class="pri" type="submit">${isNew?'Add this page':'Save'}</button>${isNew?'':'<button type="button" data-cancel>Cancel</button>'}</div></form>`;
 }
-const blankDraft=()=>({title:'',text:'',src:'',day:dk(Date.now()),cat:'',newcat:'',st:''});
+const blankDraft=()=>({title:'',text:'',src:'',day:dk(Date.now()),cats:[],newcat:'',st:''});
 let writeDraft=null;
 function tocHTML(){
   const q=cpQ.trim().toLowerCase(),nums=new Map(byTime().map((e,i)=>[e.id,i+1]));
-  const xs=cpPages().filter(e=>!q||[headOf(e),e.text,e.page,e.attrib,e.src,e.sec,catOf(e)?.name].join(' ').toLowerCase().includes(q));
-  let last=null,out='';
-  for(const e of xs){const c=catOf(e),id=c?.id||'';
-    if(cpOrder==='cat'&&id!==last){last=id;out+=`<h4>${dotHTML(c)}${esc(c?.name||'No category yet')}</h4>`}
-    out+=`<button type="button" data-goto="${esc(e.id)}">${dotHTML(c)}<span>${esc(headOf(e))}</span><small>${nums.get(e.id)}</small></button>`}
+  const hit=e=>!q||[headOf(e),e.text,e.page,e.attrib,e.src,e.sec,...catsOf(e).map(c=>c.name)].join(' ').toLowerCase().includes(q);
+  const row=(e,k)=>`<button type="button" data-goto="${esc(k)}">${dotsHTML(catsOf(e))}<span class="tt">${esc(headOf(e))}</span><small>${nums.get(e.id)}</small></button>`;
+  const out=cpOrder==='cat'
+    ?catGroups().map(({c,xs})=>{const ys=xs.filter(hit);return ys.length?`<h4>${dotHTML(c)}${esc(c?.name||'No category yet')}</h4>`+ys.map(e=>row(e,e.id+'@'+(c?.id||''))).join(''):''}).join('')
+    :byTime().filter(hit).map(e=>row(e,e.id)).join('');
   return out||`<p class="empty">${q?'Nothing matches.':'Nothing written yet.'}</p>`;
 }
 function leafHTML(){
   const n=S.cp.length;
   if(cpAt==='index'){
-    const cnt=id=>S.cp.filter(e=>(catOf(e)?.id||'')===id).length,none=cnt('');
+    const cnt=id=>inCat(id).length,none=cnt('');
     return `<h3>Index.</h3><div class="frame">${S.cats.map(c=>`<button type="button" data-cat="${esc(c.id)}">${dotHTML(c)}<span>${esc(c.name)}</span><small>${cnt(c.id)||''}</small></button>`).join('')}${none?`<button type="button" data-cat="">${dotHTML()}<span>No category yet</span><small>${none}</small></button>`:''}</div>
       <div class="order" role="group" aria-label="Order of the pages"><button type="button" data-order="time" aria-pressed="${cpOrder!=='cat'}">As written</button><button type="button" data-order="cat" aria-pressed="${cpOrder==='cat'}">By category</button></div>
       <div class="links" style="justify-content:center"><button type="button" data-cats>Edit categories</button></div>
@@ -1593,18 +1614,18 @@ function leafHTML(){
   }
   if(cpAt==='contents')return `<div class="ttlrow"><h3>Contents</h3></div>${n>3?`<input id="cpq" type="search" placeholder="Search your commonplace…" autocomplete="off" value="${esc(cpQ)}">`:''}<div class="toclist">${tocHTML()}</div>${n?'<div class="links"><button type="button" id="cpCopyAll">Copy all as text</button></div>':''}`;
   if(cpAt==='write'){cpDraft=writeDraft??=blankDraft();return pageForm(null)}
-  const e=S.cp.find(x=>x.id===cpAt);
+  const e=S.cp.find(x=>x.id===idOf(cpAt));
   if(cpEdit===e.id)return pageForm(e);
-  const c=catOf(e),d=fromDk(dk(e.at)).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
-  return `<div class="ttlrow"><h3>${esc(headOf(e))}</h3><button type="button" data-edit aria-label="${c?`Category: ${esc(c.name)}. Change it`:'Choose a category'}">${dotHTML(c)}</button></div>
-    <p class="meta">${d}${c?' · '+esc(c.name):''}</p><blockquote>${esc(e.text)}</blockquote>${sourceHTML(e)}${tiesHTML('cp',e.id)}${e.st&&STK[e.st]?`<div class="stk">${stk(e.st)}</div>`:''}
+  const cs=catsOf(e),names=cs.map(c=>c.name).join(', '),d=fromDk(dk(e.at)).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+  return `<div class="ttlrow"><h3>${esc(headOf(e))}</h3><button type="button" data-edit aria-label="${cs.length?`Categories: ${esc(names)}. Change them`:'Choose categories'}">${dotsHTML(cs)}</button></div>
+    <p class="meta">${d}${names?' · '+esc(names):''}</p><blockquote>${esc(e.text)}</blockquote>${sourceHTML(e)}${tiesHTML('cp',e.id)}${e.st&&STK[e.st]?`<div class="stk">${stk(e.st)}</div>`:''}
     <div class="links"><button type="button" data-edit>Edit</button><button type="button" data-tie>Thread</button>${e.kind==='wikipedia'?'<button type="button" data-ctx>Read in context</button>':e.kind==='wikiquote'?`<a href="${esc(e.anchor||e.url)}" target="_blank" rel="noopener">See it on Wikiquote</a>`:''}<button type="button" data-copy>Copy</button><button type="button" data-del>Remove</button></div>
     <span class="pno">${byTime().findIndex(x=>x.id===e.id)+1}</span>`;
 }
 function renderCp(){
-  const seq=cpSeq();if(!seq.includes(cpAt))cpAt='index';
+  const seq=cpSeq();if(!seq.includes(cpAt))cpAt=seq.find(k=>idOf(k)===idOf(cpAt))||'index';
   const el=$('#cpList'),i=seq.indexOf(cpAt),entry=i>1&&i<seq.length-1;
-  el.className='leaf'+(cpAt==='index'?' ixp':'')+(entry?' entry':'');entry?el.dataset.id=cpAt:delete el.dataset.id;
+  el.className='leaf'+(cpAt==='index'?' ixp':'')+(entry?' entry':'');entry?el.dataset.id=idOf(cpAt):delete el.dataset.id;
   el.innerHTML=leafHTML();
   $('#cpPrev').disabled=i===0;$('#cpNext').disabled=i===seq.length-1;
   for(const b of document.querySelectorAll('.turn [data-goto]'))b.setAttribute('aria-current',b.dataset.goto===cpAt);
@@ -1631,20 +1652,19 @@ document.querySelector('.turn').addEventListener('click',e=>{const b=e.target.cl
 $('#cpBook').addEventListener('input',e=>{
   if(e.target.id==='cpq'){cpQ=e.target.value;document.querySelector('#cpList .toclist').innerHTML=tocHTML();return}
   if(!e.target.name)return;cpDraft[e.target.name]=e.target.value;
-  if(e.target.name==='cat'){const n=$('#ownForm [name=newcat]');n.hidden=e.target.value!=='+';if(!n.hidden)n.focus()}
 });
 $('#cpBook').onsubmit=e=>{
   e.preventDefault();const d=cpDraft,x=cpEdit&&S.cp.find(x=>x.id===cpEdit),own=!x||x.kind==='own';
   const title=d.title.trim(),text=d.text.trim();
   if(own&&!text){toast('Write something on the page first');$('#ownText').focus();return}
-  const cat=d.cat==='+'?newCat(d.newcat)?.id:d.cat||undefined,st=d.st||undefined;
+  const extra=newCat(d.newcat)?.id,all=[...new Set([...d.cats,extra])].filter(Boolean),cats=all.length?all:undefined,st=d.st||undefined;
   const when=k=>k===dk(Date.now())?Date.now():fromDk(k).getTime();
   if(x){
-    Object.assign(x,{title:title||undefined,cat,st});
+    Object.assign(x,{title:title||undefined,cats,st});
     if(own){x.text=text;x.src=d.src.trim();if(d.day&&d.day!==dk(x.at))x.at=when(d.day)}
     save('cp',S.cp);cpEdit=null;renderCp();refreshDailyButtons();toast('Page saved');
   }else{
-    writeDraft=null;addCp({title:title||undefined,text,kind:'own',src:d.src.trim(),cat,st,at:when(d.day||dk(Date.now()))});toast('Added to your commonplace');
+    writeDraft=null;addCp({title:title||undefined,text,kind:'own',src:d.src.trim(),cats,st,at:when(d.day||dk(Date.now()))});toast('Added to your commonplace');
   }
 };
 $('#cpBook').onclick=e=>{
@@ -1654,18 +1674,19 @@ $('#cpBook').onclick=e=>{
   if(D.order){cpOrder=D.order;save('cporder',cpOrder);renderCp();return}
   if('cats' in D){drawCats();$('#catDlg').showModal();return}
   if('cat' in D){
-    const f=byTime().find(x=>(catOf(x)?.id||'')===D.cat);if(!f){toast('No pages in this category yet');return}
-    cpOrder='cat';save('cporder',cpOrder);turnTo(f.id);return}
+    const f=inCat(D.cat)[0];if(!f){toast('No pages in this category yet');return}
+    cpOrder='cat';save('cporder',cpOrder);turnTo(f.id+'@'+D.cat);return}
+  if(D.tick){const on=!cpDraft.cats.includes(D.tick);cpDraft.cats=on?[...cpDraft.cats,D.tick]:cpDraft.cats.filter(x=>x!==D.tick);b.setAttribute('aria-pressed',on);return}
   if(b.id==='cpCopyAll'){copy(byTime().map(asText).join('\n\n'));return}
   if(D.stk){cpDraft.st=cpDraft.st===D.stk?'':D.stk;for(const y of document.querySelectorAll('.stks button'))y.setAttribute('aria-pressed',y.dataset.stk===cpDraft.st);return}
   if('cancel' in D){cpEdit=null;renderCp();return}
-  const i=S.cp.findIndex(x=>x.id===cpAt),x=S.cp[i];if(!x)return;
+  const i=S.cp.findIndex(x=>x.id===idOf(cpAt)),x=S.cp[i];if(!x)return;
   if('copy' in D)copy(asText(x));
-  else if('edit' in D){cpEdit=x.id;cpDraft={title:x.title||'',text:x.text,src:x.src||'',day:dk(x.at),cat:catOf(x)?.id||'',newcat:'',st:x.st||''};renderCp()}
+  else if('edit' in D){cpEdit=x.id;cpDraft={title:x.title||'',text:x.text,src:x.src||'',day:dk(x.at),cats:catsOf(x).map(c=>c.id),newcat:'',st:x.st||''};renderCp()}
   else if('tie' in D)openTie({k:'cp',id:x.id},x.text);
   else if('ctx' in D)openOverlay(x.page,null,x.text);
   else if('del' in D){
-    const s=cpSeq(),k=s.indexOf(x.id);S.cp.splice(i,1);save('cp',S.cp);cpAt=k+1<s.length-1?s[k+1]:s[k-1];renderCp();refreshDailyButtons();updateQuill();
+    const s=cpSeq(),k=s.indexOf(cpAt),other=y=>idOf(y)!==x.id;S.cp.splice(i,1);save('cp',S.cp);cpAt=s.slice(k+1,-1).find(other)||s.slice(0,k).reverse().find(other);renderCp();refreshDailyButtons();updateQuill();
     toast('Page removed',()=>{S.cp.splice(i,0,x);save('cp',S.cp);cpAt=x.id;renderCp();refreshDailyButtons()});
   }
 };
