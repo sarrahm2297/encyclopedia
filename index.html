@@ -638,7 +638,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
 <script>
 {
-const APP_VERSION='2026-12-22 09:56';
+const APP_VERSION='2026-12-22 10:06';
 const W='https://en.wikipedia.org';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1536,9 +1536,14 @@ function asText(e){
 const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Copied')).catch(()=>toast('Couldn’t copy here'));
 // categories: broad subjects, one coloured dot per entry (threads are the narrower ideas running across them)
 const CATS0=[['Art & literature','#cba998'],['Nature','#5f8a74'],['Quotes & lyrics','#cf8582'],['News & current events','#4b5878'],['Personal / misc','#6fa0bd'],['Science / philosophy','#5d5f62'],['History','#a9bba6'],['Folklore','#86687c'],['Music & film','#b98a3e'],['Places','#a65f43'],['Words & language','#8d9a4e']];
-const PALETTE=['#b7738f','#4f8f94','#c79a5b','#7a6aa6','#94534d','#6d7f4c'];
+const PALETTE=['#b7738f','#5a7fc0','#c79a5b','#7a6aa6','#94534d','#6d7f4c'];
 S.cats=load('cats',null)||CATS0.map(([name,color],i)=>({id:'c'+i,name,color}));
 const saveCats=()=>save('cats',S.cats);
+// added later: offered once, so it stays gone if it's removed, and isn't doubled up if it was already made by hand
+if(!load('catsv',0)){
+  if(!S.cats.some(c=>/society/i.test(c.name))){const i=S.cats.findIndex(c=>c.id==='c7');S.cats.splice(i<0?S.cats.length:i+1,0,{id:'c11',name:'Society & behaviour',color:'#3f8f94'});saveCats()}
+  save('catsv',1);
+}
 // an entry can carry several categories; earlier versions stored just one
 {let moved=false;for(const e of S.cp)if('cat' in e){if(e.cat&&!e.cats)e.cats=[e.cat];delete e.cat;moved=true}if(moved)save('cp',S.cp)}
 const catsOf=e=>S.cats.filter(c=>e.cats?.includes(c.id));
