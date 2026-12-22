@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#14100d;--bg2:#1e1813;--card:#1a2921;--card2:#21342a;--ink:#ecdfc6;--mut:#a99a80;--brass:#c9a65c;--ox:#9b3f37;--line:rgba(201,166,92,.32);--shade:0 12px 32px rgba(0,0,0,.5);--glow:rgba(201,140,60,.16);--imgf:sepia(.18) saturate(.9) brightness(.92);--tabh:64px;color-scheme:dark}
 :root[data-theme=light]{--bg:#ebe0c8;--bg2:#e2d4b6;--card:#f4ecda;--card2:#ece1c8;--ink:#2a1f17;--mut:#6b5a45;--brass:#85641f;--ox:#8f2f28;--line:rgba(110,78,28,.32);--shade:0 8px 22px rgba(70,45,15,.16);--glow:rgba(255,236,190,.7);--imgf:none;color-scheme:light}
@@ -206,7 +206,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .daily blockquote{margin:0;font-size:clamp(20px,5vw,24px);line-height:1.45;font-style:italic}
 .daily .link{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;margin:0 0 8px}
 .daily .link i{color:var(--brass);font-style:normal;padding:0 6px}
-.prov{margin:14px 0 0;font-size:15px;line-height:1.5;color:var(--mut)}
+.prov{overflow-wrap:anywhere;margin:14px 0 0;font-size:15px;line-height:1.5;color:var(--mut)}
 .prov em{color:var(--ink)}
 .prov a{color:var(--brass)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -214,17 +214,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .acts .pri{background:var(--brass);border-color:var(--brass);color:var(--bg);font-weight:500}
 .acts svg{width:18px;height:18px}
 .daily .wait{padding:20px 0;text-align:left}
-.book h3{font-size:30px;margin:40px 0 4px}
-.entry{padding:20px 0;border-bottom:1px solid var(--line)}
-.entry blockquote{margin:0;font-size:19px;line-height:1.55;font-style:italic}
-.entry .prov{margin-top:8px}
-.entry .acts{margin-top:10px}
-.entry .acts button{height:40px;font-size:15px;padding:0 14px}
 .own{margin:14px 0 4px;display:grid;gap:8px}
-.own textarea,.own input,#cpq{width:100%;font-size:16px;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:2px}
+.own textarea,.own input{width:100%;font-size:16px;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:2px}
 .own textarea{min-height:80px;font-style:italic}
 .own .go{justify-self:start}
-details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px 0;font-style:italic}
 
 /* journal */
 .jform{margin:22px 0 8px;padding:20px;background:var(--card);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-7px;box-shadow:var(--shade)}
@@ -375,6 +368,67 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 .theme small{display:block;color:var(--mut);font-size:15px}
 .theme button{flex:none;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;font-size:15px;color:var(--brass)}
 
+/* the commonplace as a pocket notebook: always cream paper, in either theme */
+.nbk{--hand:"Patrick Hand","Bradley Hand","Segoe Print",cursive;--ink:#29221c;--mut:#695c4c;--brass:#7c5a1c;--ox:#8f2f28;--line:rgba(80,60,35,.3);--bg:#f3ecdc;--bg2:#fbf6ea;--card:#fbf6ea;color:var(--ink);color-scheme:light;position:relative;margin:18px 0 0;padding:9px 11px 11px 5px;background:#33241b;border-radius:5px 14px 14px 5px;box-shadow:var(--shade);perspective:1500px}
+.nbk::after{content:"";position:absolute;z-index:3;top:0;bottom:0;right:20px;width:5px;background:#171009;opacity:.9;border-radius:1px;pointer-events:none}
+.leaf{position:relative;min-height:min(132vw,540px);padding:26px 40px 60px 26px;background:radial-gradient(circle,rgba(90,70,45,.2) .8px,transparent 1.1px) 0 0/18px 18px,linear-gradient(90deg,rgba(70,45,20,.22),transparent 20px),var(--bg);border-radius:2px 10px 10px 2px;box-shadow:2px 0 0 #ddd2bb,4px 0 0 #f3ecdc,5px 0 0 #cfc3a9;transform-origin:left center;overflow-wrap:anywhere}
+.leaf.ghost{position:absolute;z-index:2;left:5px;top:9px;right:11px;height:calc(100% - 20px);min-height:0;overflow:hidden;pointer-events:none;backface-visibility:hidden}
+.leaf.ghost.out{animation:turnout .5s ease-in forwards}
+.leaf.in{animation:turnin .5s ease-out}
+@keyframes turnout{to{transform:rotateY(-105deg)}}
+@keyframes turnin{from{transform:rotateY(-105deg)}}
+.leaf h3{font:400 29px/1.15 var(--hand);margin:0;letter-spacing:.01em}
+.leaf .ttlrow{display:flex;align-items:flex-start;gap:12px;border-bottom:1.5px solid var(--ink);padding-bottom:8px}
+.leaf .ttlrow h3{flex:1}
+.dot2{flex:none;display:inline-block;width:26px;height:26px;border-radius:50%;box-shadow:0 1px 2px rgba(50,35,20,.35)}
+.dot2.none{box-shadow:none;border:1.5px dashed var(--mut)}
+.leaf .ttlrow button{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;display:grid;place-items:center}
+.leaf .meta{margin:8px 0 0;font:400 17px/1.3 var(--hand);color:var(--mut)}
+.leaf blockquote{margin:18px 0 0;font-size:20px;line-height:1.6;white-space:pre-line}
+.leaf .prov{font-size:16px}
+.leaf .prov summary{cursor:pointer;min-height:36px;padding:5px 0;color:var(--brass)}
+.leaf .prov li{margin:0 0 8px}.leaf .prov ol{margin:4px 0;padding-left:20px}
+.leaf .links{display:flex;flex-wrap:wrap;gap:0 18px;margin:16px 0 0}
+.leaf .links button,.leaf .links a{min-height:42px;display:inline-flex;align-items:center;font:400 18px var(--hand);color:var(--brass);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.leaf .pno{position:absolute;left:0;right:0;bottom:16px;text-align:center;font:400 17px var(--hand);color:var(--mut)}
+.stk svg{width:100%;height:100%;stroke:#3a2f28;stroke-width:1.6;filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 1px 2px rgba(40,25,10,.4))}
+.leaf>.stk{display:block;width:72px;height:72px;margin:14px 0 0 auto;transform:rotate(7deg)}
+.leaf.ixp{text-align:center}
+.leaf.ixp h3{font-size:34px}
+.frame{margin:16px 0 0;padding:12px 14px;border:6px double var(--ink);text-align:left}
+.frame button{display:flex;align-items:center;gap:14px;width:100%;min-height:46px;text-align:left;font:400 21px/1.2 var(--hand)}
+.frame button span:nth-child(2){flex:1}
+.frame button small{font-size:17px;color:var(--mut)}
+.order{display:grid;grid-template-columns:1fr 1fr;margin:18px 0 0;border:1.5px solid var(--ink);border-radius:22px;overflow:hidden}
+.order button{min-height:44px;font:400 18px var(--hand)}
+.order button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.toclist h4{display:flex;align-items:center;gap:10px;margin:20px 0 2px;font:400 21px var(--hand)}
+.toclist h4 .dot2{width:18px;height:18px}
+.toclist button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 0;text-align:left;border-bottom:1px solid var(--line);font-size:18px;line-height:1.3}
+.toclist button .dot2{width:14px;height:14px}
+.toclist button span:nth-child(2){flex:1}
+.toclist button small{font:400 17px var(--hand);color:var(--mut)}
+#cpq{width:100%;margin:16px 0 4px;font-size:16px;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:2px}
+.pform{display:grid;gap:14px;margin-top:16px}
+.pform label{display:grid;gap:4px;font:400 18px var(--hand);color:var(--mut)}
+.pform input,.pform textarea,.pform select{width:100%;min-height:44px;padding:9px 11px;font:400 17px/1.5 "EB Garamond",Garamond,Georgia,serif;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:3px}
+.pform textarea{min-height:130px;resize:vertical}
+.pform fieldset{margin:0;padding:0;border:0}
+.pform legend{padding:0;font:400 18px var(--hand);color:var(--mut)}
+.stks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.stks button{width:48px;height:48px;padding:7px;border-radius:8px;border:1px solid transparent}
+.stks button[aria-pressed=true]{border-color:var(--ink);background:var(--bg2)}
+.turn{position:sticky;z-index:8;bottom:calc(var(--tabh) + 10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;margin:16px 0 0;padding:3px 6px;background:var(--bg2);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shade)}
+.turn button:not(.ib){min-height:44px;padding:0 10px;font-size:17px;color:var(--ink)}
+.turn button[aria-current=true]{color:var(--brass)!important;text-decoration:underline;text-underline-offset:5px}
+.catr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.catr input[type=color]{flex:none;width:44px;height:44px;padding:4px;border:0;background:none;border-radius:50%}
+.catr input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.catr input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.catr input:not([type=color]){flex:1;height:44px;padding:0 10px;font-size:17px;background:var(--bg2);border:1px solid var(--line);border-radius:2px}
+.catr button{flex:none;width:44px;height:44px;font-size:26px;color:var(--ox)}
+@media (prefers-reduced-motion:reduce){.leaf.ghost{display:none}.leaf.in{animation:none}}
+
 /* quick links */
 .qnav{position:sticky;top:calc(57px + env(safe-area-inset-top));z-index:9;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*max(18px,env(safe-area-inset-left))) 0;padding:8px max(18px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .qnav::-webkit-scrollbar{display:none}
@@ -480,20 +534,12 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
     </div>
     <div id="nbThreads" hidden></div>
     <div id="nbCp" hidden>
-    <div class="book" id="cpBook">
-      
-      <p class="note" id="cpCount"></p>
-      <details class="add"><summary>Add your own (a lyric, a book, anything)</summary>
-        <form class="own" id="ownForm">
-          <textarea id="ownText" placeholder="The words, exactly as written"></textarea>
-          <input id="ownSrc" placeholder="Source: author, work, page or track">
-          <button class="go" type="submit">Add to commonplace</button>
-        </form>
-      </details>
-      <input id="cpq" type="search" placeholder="Search your commonplace…" autocomplete="off">
-      <div id="cpList"></div>
-      <div class="acts"><button type="button" id="cpCopyAll">Copy all as text</button></div>
-    </div>
+    <div class="book nbk" id="cpBook"><div class="leaf" id="cpList"></div></div>
+    <nav class="turn" aria-label="Turn the pages">
+      <button type="button" class="ib" id="cpPrev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" data-goto="index">Index</button><button type="button" data-goto="contents">Contents</button><button type="button" data-goto="write">Write</button>
+      <button type="button" class="ib" id="cpNext" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </nav>
     </div>
   </section>
 </main>
@@ -543,6 +589,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
     <p class="note">Tick the lines to keep, or select any text in the article and tap the quill.</p>
     <div id="pickList"></div>
     <div class="pickbar">
+      <div class="pickthr"><label for="pickCat">Category</label><select id="pickCat"></select></div>
       <div class="pickthr"><label for="pickThread">Thread</label><select id="pickThread"></select></div>
       <input id="pickNew" placeholder="Name the new thread" aria-label="Name of the new thread" autocomplete="off" maxlength="80" hidden>
       <button class="go" id="pickSave" type="button">Keep these lines</button>
@@ -560,6 +607,12 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
   </div>
 </dialog>
 
+<dialog id="catDlg">
+  <div class="dtop"><h2>Your categories</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dbody"><p class="note">Tap a dot to change its colour, or a name to reword it.</p><div id="catRows"></div>
+    <div class="acts"><button type="button" id="catAdd">Add a category</button><button type="button" class="pri" id="catDone">Done</button></div></div>
+</dialog>
+
 <dialog id="dayDlg" aria-labelledby="dayTitle">
   <div class="dtop"><h2 id="dayTitle"></h2>
     <button class="ib" id="dayPrev" aria-label="Earlier day"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -575,7 +628,7 @@ details.add summary{cursor:pointer;color:var(--brass);font-size:17px;padding:8px
 
 <script>
 {
-const APP_VERSION='2026-12-21 23:42';
+const APP_VERSION='2026-12-22 09:43';
 const W='https://en.wikipedia.org';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -599,6 +652,11 @@ const THRESH=10;
 const nVotes=()=>Object.keys(S.votes).length;
 S.rlog=load('rlog',[]);
 S.threads=load('threads',[]);
+// lines kept before this was fixed have Wikipedia's page styling mixed into their citations: take it out
+{const deCss=t=>{const i=t.indexOf('.mw-parser-output'),j=t.lastIndexOf('}');return i<0||j<i?t:(t.slice(0,i)+' '+t.slice(j+1)).replace(/\s+/g,' ').trim()};
+ const fix=e=>{let hit=false;for(const c of e?.cites||[]){const t=deCss(c.t);if(t!==c.t){c.t=t;hit=true}}return hit};
+ if(S.cp.map(fix).some(Boolean))save('cp',S.cp);
+ if([S.daily.fact,S.daily.quote,S.daily.link].map(fix).some(Boolean))save('daily',S.daily)}
 function logRead(t,desc){const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(S.rlog.some(r=>r.d===k&&r.t===t))return;S.rlog.push({t,d:k,at:Date.now(),desc:desc||undefined});if(S.rlog.length>20000)S.rlog.splice(0,S.rlog.length-20000);save('rlog',S.rlog)}
 function markRead(t,desc){logRead(t,desc);if(readSet.has(t))return;readSet.add(t);S.read.push(t);if(S.read.length>5000)S.read.splice(0,S.read.length-5000);save('read',S.read)}
 
@@ -710,6 +768,7 @@ function cleanArticle(html,heroFile){
   const cites={};
   doc.querySelectorAll('li[id^="cite_note"],[id^="cite_note"]').forEach(li=>{
     const r=li.querySelector('.mw-reference-text,.reference-text')||li;
+    r.querySelectorAll('style,script').forEach(x=>x.remove());
     const t=r.textContent.replace(/^\s*\^\s*/,'').replace(/\s+/g,' ').trim();
     let u=[...r.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).map(h=>h.startsWith('//')?'https:'+h:h).find(h=>/^https?:/.test(h)&&!/wikipedia\.org|wikidata\.org|doi\.org\/?$/.test(h))||'';
     if(t&&!cites[li.id])cites[li.id]={t,u};
@@ -1189,7 +1248,7 @@ function bestLines(art,frac=0,n=8){
 const citeObjs=(art,ids)=>[...new Set(ids)].map(c=>art.cites[c]).filter(Boolean).map(c=>({t:c.t,u:/^https?:/.test(c.u)?c.u:''}));
 const fromArt=(art,text,ids)=>({text,kind:'wikipedia',page:art.title,url:permalink(art.title,art.rev),cites:citeObjs(art,ids)});
 function addCp(e){
-  const x={...e,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now()};S.cp.push(x);
+  const x={...e,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:e.at||Date.now()};S.cp.push(x);cpAt=x.id;
   save('cp',S.cp);renderCp();updateQuill();refreshDailyButtons();return x;
 }
 const inCp=t=>S.cp.some(e=>e.text===t);
@@ -1245,6 +1304,7 @@ function openPicker(rd,best){
   drawPickThreads();pk.showModal();pk.scrollTop=0;
 }
 function drawPickThreads(){
+  $('#pickCat').innerHTML=catOptions('');
   $('#pickThread').innerHTML='<option value="">None</option>'+S.threads.slice().sort((a,b)=>lastAt(b)-lastAt(a)).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')+'<option value="+">New thread…</option>';
   $('#pickNew').hidden=true;$('#pickNew').value='';
 }
@@ -1253,7 +1313,7 @@ $('#pickSave').onclick=()=>{
   const ch=[...pk.querySelectorAll('input:checked')].map(i=>pickItems[+i.value]).sort((a,b)=>(a.seq??1e9)-(b.seq??1e9));
   pk.close();if(!ch.length)return;
   const groups=[];for(const x of ch){const g=groups[groups.length-1];if(g&&x.seq!=null&&g[g.length-1].seq===x.seq-1)g.push(x);else groups.push([x])}
-  countRead(pickRd);const kept=groups.map(g=>addCp(fromArt(pickRd._art,g.map(x=>x.t).join(' '),g.flatMap(x=>x.cites))));
+  countRead(pickRd);const kept=groups.map(g=>addCp({...fromArt(pickRd._art,g.map(x=>x.t).join(' '),g.flatMap(x=>x.cites)),cat:$('#pickCat').value||undefined}));
   const tv=$('#pickThread').value,th=tv==='+'?newThread($('#pickNew').value):S.threads.find(t=>t.id===tv);
   if(th)kept.forEach(x=>setTie(th,{k:'cp',id:x.id},true));
   toast((groups.length>1?`Added ${groups.length} entries to your commonplace`:'Added to your commonplace')+(th?` and “${th.name}”`:''),viewCp,'View');
@@ -1455,31 +1515,168 @@ $('#tab-daily').addEventListener('click',e=>{
 function asText(e){
   const src=e.kind==='wikipedia'?`Wikipedia, “${e.page}” (${e.url})${e.cites?.length?'\n  Wikipedia cites: '+e.cites.map(c=>c.t+(c.u?' '+c.u:'')).join('; '):''}`
     :e.kind==='wikiquote'?`${e.attrib||e.sec||e.page} (via Wikiquote, ${e.url})`:(e.src||'source not noted');
-  return `“${e.text}”\n— ${src}`;
+  return `${e.title?e.title+'\n':''}“${e.text}”\n— ${src}`;
 }
 const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Copied')).catch(()=>toast('Couldn’t copy here'));
-function renderCp(){
-  const q=$('#cpq').value.trim().toLowerCase(),n=S.cp.length;
-  const xs=S.cp.slice().reverse().filter(e=>!q||[e.text,e.page,e.attrib,e.src,e.sec].join(' ').toLowerCase().includes(q));
-  $('#cpCount').textContent=n?`${n} ${n===1?'entry':'entries'}, kept in this browser only. Use “Copy all” now and then to keep a copy safe.`:'Nothing kept yet. Tap the quill while you read, or keep today’s fact or quote.';
-  $('#cpq').hidden=n<4;$('#cpCopyAll').hidden=!n;
-  $('#cpList').innerHTML=xs.map(e=>`<div class="entry" data-id="${esc(e.id)}"><blockquote>${esc(e.text)}</blockquote>${provHTML(e)}<p class="prov">Kept ${day(e.at)}</p>${tiesHTML('cp',e.id)}<div class="acts"><button data-copy>Copy</button><button data-tie>Tie to a thread</button>${e.kind==='wikipedia'?'<button data-ctx>Read in context</button>':e.kind==='wikiquote'?`<a href="${esc(e.anchor||e.url)}" target="_blank" rel="noopener">See it on Wikiquote</a>`:''}<button data-del>Remove</button></div></div>`).join('')||(q?'<p class="empty">Nothing matches.</p>':'');
+// categories: broad subjects, one coloured dot per entry (threads are the narrower ideas running across them)
+const CATS0=[['Art & literature','#cba998'],['Nature','#5f8a74'],['Quotes & lyrics','#cf8582'],['News & current events','#4b5878'],['Personal / misc','#6fa0bd'],['Science / philosophy','#5d5f62'],['History','#a9bba6'],['Folklore','#86687c'],['Music & film','#b98a3e'],['Places','#a65f43'],['Words & language','#8d9a4e']];
+const PALETTE=['#b7738f','#4f8f94','#c79a5b','#7a6aa6','#94534d','#6d7f4c'];
+S.cats=load('cats',null)||CATS0.map(([name,color],i)=>({id:'c'+i,name,color}));
+const saveCats=()=>save('cats',S.cats);
+const catOf=e=>S.cats.find(c=>c.id===e.cat);
+const dotHTML=c=>c?`<span class="dot2" style="background:${esc(c.color)}"></span>`:'<span class="dot2 none"></span>';
+const catOptions=(sel,add)=>`<option value="">None yet</option>${S.cats.map(c=>`<option value="${esc(c.id)}"${c.id===sel?' selected':''}>${esc(c.name)}</option>`).join('')}${add?`<option value="+"${sel==='+'?' selected':''}>New category…</option>`:''}`;
+function newCat(name){
+  name=name.trim();if(!name)return null;
+  const old=S.cats.find(c=>c.name.toLowerCase()===name.toLowerCase());if(old)return old;
+  const c={id:'c'+Date.now().toString(36),name,color:PALETTE.find(x=>!S.cats.some(c=>c.color===x))||pick(PALETTE)};S.cats.push(c);saveCats();return c;
 }
-$('#cpq').oninput=renderCp;
-$('#cpCopyAll').onclick=()=>copy(S.cp.map(asText).join('\n\n'));
-$('#cpList').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.thread){openThread(b.dataset.thread);return}
-  const id=b.closest('.entry').dataset.id,i=S.cp.findIndex(x=>x.id===id),x=S.cp[i];if(!x)return;
-  if('copy' in b.dataset)copy(asText(x));
-  else if('tie' in b.dataset)openTie({k:'cp',id:x.id},x.text);
-  else if('ctx' in b.dataset)openOverlay(x.page,null,x.text);
-  else if('del' in b.dataset){S.cp.splice(i,1);save('cp',S.cp);renderCp();refreshDailyButtons();updateQuill();toast('Removed from your commonplace',()=>{S.cp.splice(i,0,x);save('cp',S.cp);renderCp();refreshDailyButtons()})}
+const STK={
+  moon:'<path fill="#e0b84f" d="M30 7a18 18 0 1 0 11 25A15 15 0 0 1 30 7z"/>',
+  star:'<path fill="#e6c766" d="M24 5l5.6 12.4 13.4 1.5-10 9.1 2.8 13.3L24 34.6 12.2 41.300l2.800-13.300-10-9.100 13.400-1.500z"/>',
+  mushroom:'<path fill="#f3e6cf" d="M19 25h10l2 15a4 4 0 0 1-4 3h-6a4 4 0 0 1-4-3z"/><path fill="#b5473c" d="M5 26C6 13 14 6 24 6s18 7 19 20z"/><circle cx="17" cy="17" r="2.600" fill="#fff"/><circle cx="28" cy="13" r="2.200" fill="#fff"/><circle cx="34" cy="20" r="2.400" fill="#fff"/>',
+  leaf:'<path fill="#6f9468" d="M8 40C6 20 18 7 41 7c1 22-11 35-29 31z"/><path d="M8 41C16 29 23 22 32 16M18 28l-2-8M24 22l9 2"/>',
+  book:'<path fill="#7a3e3a" d="M5 10h38v30H5z"/><path fill="#f6edd9" d="M24 12c-4-3-10-4-16-3v27c6-1 12 0 16 3 4-3 10-4 16-3V9c-6-1-12 0-16 3z"/><path d="M24 12v27M12 16h7M12 22h7M29 16h7M29 22h7"/>',
+  candle:'<path fill="#e79a3c" d="M24 4c5 6 5 11 0 14-5-3-5-8 0-14z"/><path fill="#f6edd9" d="M18 21h12v18H18z"/><path fill="#8a6a35" d="M11 39h26v4H11z"/><path d="M24 18v3M18 26c2 3 4 0 4 4"/>',
+  key:'<path fill="#c49a48" d="M16 6a10 10 0 1 0 5 18.600l14 14h6v-6l-3-1v-4h-4l-7-7A10 10 0 0 0 16 6z"/><circle cx="15" cy="15" r="3.500" fill="#fff"/>',
+  eye:'<path fill="#fbf6ea" d="M3 24c10-16 32-16 42 0-10 16-32 16-42 0z"/><circle cx="24" cy="24" r="9" fill="#6d8fa3"/><circle cx="24" cy="24" r="4" fill="#2a221c"/>',
+  tea:'<path fill="#93a88f" d="M8 18h27v13a9 9 0 0 1-9 9h-9a9 9 0 0 1-9-9z"/><path d="M35 22h3a5 5 0 0 1 0 10h-3M16 13c-3-3 2-4 0-8M25 13c-3-3 2-4 0-8M5 43h34"/>',
+  lighthouse:'<path fill="#f6edd9" d="M18 17h12l4 26H14z"/><path fill="#b5473c" d="M17 24h14l1 7H16zM17 10l7-6 7 6z"/><path fill="#e6c766" d="M19 10h10v7H19z"/><path d="M33 12l9-3M33 15l9 3M15 12L6 9M15 15l-9 3"/>',
+  moth:'<path fill="#a98d73" d="M24 18C18 7 8 6 4 10c0 9 6 14 14 14-6 2-8 8-6 14 6 1 11-5 12-12 1 7 6 13 12 12 2-6 0-12-6-14 8 0 14-5 14-14-4-4-14-3-20 8z"/><path d="M24 17v18M24 17l-4-8M24 17l4-8"/><circle cx="13" cy="15" r="2" fill="#f3e6cf"/><circle cx="35" cy="15" r="2" fill="#f3e6cf"/>',
+  heart:'<path fill="#bd5f63" d="M24 42C6 29 4 20 7 13c4-7 13-6 17 2 4-8 13-9 17-2 3 7 1 16-17 29z"/>'
 };
-$('#ownForm').onsubmit=e=>{
-  e.preventDefault();const text=$('#ownText').value.trim();if(!text)return;
-  addCp({text,kind:'own',src:$('#ownSrc').value.trim()});$('#ownText').value='';$('#ownSrc').value='';toast('Added to your commonplace');
+const stk=k=>STK[k]?`<svg viewBox="0 0 48 48" aria-hidden="true">${STK[k]}</svg>`:'';
+
+let cpAt='index',cpEdit=null,cpDraft={},cpOrder=load('cporder','time'),cpQ='';
+const byTime=()=>S.cp.slice().sort((a,b)=>a.at-b.at); // page numbers follow the order you wrote things in
+const catIx=e=>{const i=S.cats.findIndex(c=>c.id===e.cat);return i<0?1e6:i};
+const cpPages=()=>cpOrder==='cat'?byTime().sort((a,b)=>catIx(a)-catIx(b)):byTime();
+const cpSeq=()=>['index','contents',...cpPages().map(e=>e.id),'write'];
+const headOf=e=>e.title||e.page||e.attrib||(e.text.length>46?e.text.slice(0,46).replace(/\s+\S*$/,'')+'…':e.text);
+function sourceHTML(e){
+  const a=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+  if(e.kind!=='wikipedia')return provHTML(e);
+  const n=e.cites?.length;
+  return `<div class="prov">From Wikipedia’s article ${a(e.url,`<em>${esc(e.page)}</em>`)}.${n?`<details><summary>${n===1?'The source':`The ${n} sources`} Wikipedia cites</summary><ol>${e.cites.map(c=>`<li>${esc(c.t)}${c.u?' '+a(c.u,'Open source'):''}</li>`).join('')}</ol></details>`:' No citation given for this line.'}</div>`;
+}
+function pageForm(e){
+  const isNew=!e,d=cpDraft,own=isNew||e.kind==='own';
+  return `<div class="ttlrow"><h3>${isNew?'A new page':'Edit this page'}</h3></div><form class="pform" id="ownForm">
+    <label>Heading<input name="title" maxlength="90" placeholder="${isNew?'e.g. The paradox of tolerance':esc(headOf(e))}" value="${esc(d.title)}"></label>
+    ${own?`<label>What it says<textarea name="text" id="ownText" placeholder="A quote, a lyric, or your own notes">${esc(d.text)}</textarea></label>
+    <label>Source<input name="src" id="ownSrc" placeholder="Author, work, page or track" value="${esc(d.src)}"></label>
+    <label>Date written<input type="date" name="day" max="${dk(Date.now())}" value="${esc(d.day)}"></label>`:''}
+    <label>Category<select name="cat">${catOptions(d.cat,true)}</select></label>
+    <input name="newcat" aria-label="Name of the new category" placeholder="Name the new category" maxlength="40" value="${esc(d.newcat)}"${d.cat==='+'?'':' hidden'}>
+    <fieldset><legend>Sticker</legend><div class="stks stk">${Object.keys(STK).map(k=>`<button type="button" data-stk="${k}" aria-label="${k}" aria-pressed="${d.st===k}">${stk(k)}</button>`).join('')}</div></fieldset>
+    <div class="acts"><button class="pri" type="submit">${isNew?'Add this page':'Save'}</button>${isNew?'':'<button type="button" data-cancel>Cancel</button>'}</div></form>`;
+}
+const blankDraft=()=>({title:'',text:'',src:'',day:dk(Date.now()),cat:'',newcat:'',st:''});
+let writeDraft=null;
+function tocHTML(){
+  const q=cpQ.trim().toLowerCase(),nums=new Map(byTime().map((e,i)=>[e.id,i+1]));
+  const xs=cpPages().filter(e=>!q||[headOf(e),e.text,e.page,e.attrib,e.src,e.sec,catOf(e)?.name].join(' ').toLowerCase().includes(q));
+  let last=null,out='';
+  for(const e of xs){const c=catOf(e),id=c?.id||'';
+    if(cpOrder==='cat'&&id!==last){last=id;out+=`<h4>${dotHTML(c)}${esc(c?.name||'No category yet')}</h4>`}
+    out+=`<button type="button" data-goto="${esc(e.id)}">${dotHTML(c)}<span>${esc(headOf(e))}</span><small>${nums.get(e.id)}</small></button>`}
+  return out||`<p class="empty">${q?'Nothing matches.':'Nothing written yet.'}</p>`;
+}
+function leafHTML(){
+  const n=S.cp.length;
+  if(cpAt==='index'){
+    const cnt=id=>S.cp.filter(e=>(catOf(e)?.id||'')===id).length,none=cnt('');
+    return `<h3>Index.</h3><div class="frame">${S.cats.map(c=>`<button type="button" data-cat="${esc(c.id)}">${dotHTML(c)}<span>${esc(c.name)}</span><small>${cnt(c.id)||''}</small></button>`).join('')}${none?`<button type="button" data-cat="">${dotHTML()}<span>No category yet</span><small>${none}</small></button>`:''}</div>
+      <div class="order" role="group" aria-label="Order of the pages"><button type="button" data-order="time" aria-pressed="${cpOrder!=='cat'}">As written</button><button type="button" data-order="cat" aria-pressed="${cpOrder==='cat'}">By category</button></div>
+      <div class="links" style="justify-content:center"><button type="button" data-cats>Edit categories</button></div>
+      <p class="meta">${n?`${n} ${n===1?'page':'pages'}, kept on this device only`:'Tap the quill while you read, or tap Write, to fill your first page'}</p>`;
+  }
+  if(cpAt==='contents')return `<div class="ttlrow"><h3>Contents</h3></div>${n>3?`<input id="cpq" type="search" placeholder="Search your commonplace…" autocomplete="off" value="${esc(cpQ)}">`:''}<div class="toclist">${tocHTML()}</div>${n?'<div class="links"><button type="button" id="cpCopyAll">Copy all as text</button></div>':''}`;
+  if(cpAt==='write'){cpDraft=writeDraft??=blankDraft();return pageForm(null)}
+  const e=S.cp.find(x=>x.id===cpAt);
+  if(cpEdit===e.id)return pageForm(e);
+  const c=catOf(e),d=fromDk(dk(e.at)).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+  return `<div class="ttlrow"><h3>${esc(headOf(e))}</h3><button type="button" data-edit aria-label="${c?`Category: ${esc(c.name)}. Change it`:'Choose a category'}">${dotHTML(c)}</button></div>
+    <p class="meta">${d}${c?' · '+esc(c.name):''}</p><blockquote>${esc(e.text)}</blockquote>${sourceHTML(e)}${tiesHTML('cp',e.id)}${e.st&&STK[e.st]?`<div class="stk">${stk(e.st)}</div>`:''}
+    <div class="links"><button type="button" data-edit>Edit</button><button type="button" data-tie>Thread</button>${e.kind==='wikipedia'?'<button type="button" data-ctx>Read in context</button>':e.kind==='wikiquote'?`<a href="${esc(e.anchor||e.url)}" target="_blank" rel="noopener">See it on Wikiquote</a>`:''}<button type="button" data-copy>Copy</button><button type="button" data-del>Remove</button></div>
+    <span class="pno">${byTime().findIndex(x=>x.id===e.id)+1}</span>`;
+}
+function renderCp(){
+  const seq=cpSeq();if(!seq.includes(cpAt))cpAt='index';
+  const el=$('#cpList'),i=seq.indexOf(cpAt),entry=i>1&&i<seq.length-1;
+  el.className='leaf'+(cpAt==='index'?' ixp':'')+(entry?' entry':'');entry?el.dataset.id=cpAt:delete el.dataset.id;
+  el.innerHTML=leafHTML();
+  $('#cpPrev').disabled=i===0;$('#cpNext').disabled=i===seq.length-1;
+  for(const b of document.querySelectorAll('.turn [data-goto]'))b.setAttribute('aria-current',b.dataset.goto===cpAt);
+}
+function turnTo(id){
+  if(id===cpAt&&!cpEdit)return;
+  const seq=cpSeq(),fwd=seq.indexOf(id)>=seq.indexOf(cpAt),el=$('#cpList');
+  document.querySelector('.leaf.ghost')?.remove();
+  const g=el.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.classList.remove('entry');g.setAttribute('aria-hidden','true');g.inert=true;
+  cpAt=id;cpEdit=null;renderCp();
+  // forwards: the old page lifts away; backwards: the earlier page folds back over
+  if(fwd){g.classList.add('ghost','out');$('#cpBook').append(g);g.onanimationend=()=>g.remove();setTimeout(()=>g.remove(),700)}
+  else{el.classList.add('in');el.onanimationend=()=>el.classList.remove('in')}
+  const top=$('#cpBook').getBoundingClientRect().top;if(top<60)scrollBy(0,top-76);
+}
+const turnBy=n=>{const s=cpSeq(),t=s[s.indexOf(cpAt)+n];t&&turnTo(t)};
+$('#cpPrev').onclick=()=>turnBy(-1);$('#cpNext').onclick=()=>turnBy(1);
+document.querySelector('.turn').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');b&&turnTo(b.dataset.goto)});
+{ // swipe to turn, unless you're selecting text or filling something in
+  let x0=0,y0=0,ok=false;const bk=$('#cpBook');
+  bk.addEventListener('touchstart',e=>{ok=e.touches.length===1&&!e.target.closest('input,textarea,select');x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  bk.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(ok&&!cpEdit&&Math.abs(dx)>60&&Math.abs(dy)<45&&getSelection().isCollapsed)turnBy(dx<0?1:-1)},{passive:true});
+}
+$('#cpBook').addEventListener('input',e=>{
+  if(e.target.id==='cpq'){cpQ=e.target.value;document.querySelector('#cpList .toclist').innerHTML=tocHTML();return}
+  if(!e.target.name)return;cpDraft[e.target.name]=e.target.value;
+  if(e.target.name==='cat'){const n=$('#ownForm [name=newcat]');n.hidden=e.target.value!=='+';if(!n.hidden)n.focus()}
+});
+$('#cpBook').onsubmit=e=>{
+  e.preventDefault();const d=cpDraft,x=cpEdit&&S.cp.find(x=>x.id===cpEdit),own=!x||x.kind==='own';
+  const title=d.title.trim(),text=d.text.trim();
+  if(own&&!text){toast('Write something on the page first');$('#ownText').focus();return}
+  const cat=d.cat==='+'?newCat(d.newcat)?.id:d.cat||undefined,st=d.st||undefined;
+  const when=k=>k===dk(Date.now())?Date.now():fromDk(k).getTime();
+  if(x){
+    Object.assign(x,{title:title||undefined,cat,st});
+    if(own){x.text=text;x.src=d.src.trim();if(d.day&&d.day!==dk(x.at))x.at=when(d.day)}
+    save('cp',S.cp);cpEdit=null;renderCp();refreshDailyButtons();toast('Page saved');
+  }else{
+    writeDraft=null;addCp({title:title||undefined,text,kind:'own',src:d.src.trim(),cat,st,at:when(d.day||dk(Date.now()))});toast('Added to your commonplace');
+  }
 };
+$('#cpBook').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.thread){openThread(D.thread);return}
+  if(D.goto){turnTo(D.goto);return}
+  if(D.order){cpOrder=D.order;save('cporder',cpOrder);renderCp();return}
+  if('cats' in D){drawCats();$('#catDlg').showModal();return}
+  if('cat' in D){
+    const f=byTime().find(x=>(catOf(x)?.id||'')===D.cat);if(!f){toast('No pages in this category yet');return}
+    cpOrder='cat';save('cporder',cpOrder);turnTo(f.id);return}
+  if(b.id==='cpCopyAll'){copy(byTime().map(asText).join('\n\n'));return}
+  if(D.stk){cpDraft.st=cpDraft.st===D.stk?'':D.stk;for(const y of document.querySelectorAll('.stks button'))y.setAttribute('aria-pressed',y.dataset.stk===cpDraft.st);return}
+  if('cancel' in D){cpEdit=null;renderCp();return}
+  const i=S.cp.findIndex(x=>x.id===cpAt),x=S.cp[i];if(!x)return;
+  if('copy' in D)copy(asText(x));
+  else if('edit' in D){cpEdit=x.id;cpDraft={title:x.title||'',text:x.text,src:x.src||'',day:dk(x.at),cat:catOf(x)?.id||'',newcat:'',st:x.st||''};renderCp()}
+  else if('tie' in D)openTie({k:'cp',id:x.id},x.text);
+  else if('ctx' in D)openOverlay(x.page,null,x.text);
+  else if('del' in D){
+    const s=cpSeq(),k=s.indexOf(x.id);S.cp.splice(i,1);save('cp',S.cp);cpAt=k+1<s.length-1?s[k+1]:s[k-1];renderCp();refreshDailyButtons();updateQuill();
+    toast('Page removed',()=>{S.cp.splice(i,0,x);save('cp',S.cp);cpAt=x.id;renderCp();refreshDailyButtons()});
+  }
+};
+function drawCats(){$('#catRows').innerHTML=S.cats.map(c=>`<div class="catr" data-id="${esc(c.id)}"><input type="color" value="${esc(c.color)}" aria-label="Colour for ${esc(c.name)}"><input value="${esc(c.name)}" maxlength="40" aria-label="Category name"><button type="button" aria-label="Remove ${esc(c.name)}">×</button></div>`).join('')}
+$('#catRows').oninput=e=>{const c=S.cats.find(c=>c.id===e.target.closest('.catr').dataset.id),v=e.target.value.trim();if(!v)return;c[e.target.type==='color'?'color':'name']=v;saveCats()};
+$('#catRows').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  const i=S.cats.findIndex(c=>c.id===b.closest('.catr').dataset.id),c=S.cats[i];S.cats.splice(i,1);saveCats();drawCats();
+  toast(`Removed “${c.name}”. Its pages are kept.`,()=>{S.cats.splice(i,0,c);saveCats();drawCats();renderCp()})};
+$('#catAdd').onclick=()=>{let n='New category',i=2;while(S.cats.some(c=>c.name===n))n='New category '+i++;const c=newCat(n);drawCats();const f=$('#catRows').lastElementChild.querySelectorAll('input')[1];f.focus();f.select()};
+$('#catDone').onclick=()=>$('#catDlg').close();
+$('#catDlg').addEventListener('close',renderCp);
 if(load('seen','')!==todayKey())document.querySelector('[data-tab=daily]').classList.add('dot');
 
 /* ---------- journal: a diary of what caught your interest ---------- */
