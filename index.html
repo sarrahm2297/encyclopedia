@@ -638,7 +638,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
 <script>
 {
-const APP_VERSION='2026-12-22 10:21';
+const APP_VERSION='2026-12-22 11:09';
 const W='https://en.wikipedia.org';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1535,7 +1535,7 @@ function asText(e){
 }
 const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Copied')).catch(()=>toast('Couldn’t copy here'));
 // categories: broad subjects, one coloured dot per entry (threads are the narrower ideas running across them)
-const CATS0=[['Art & literature','#cfae9e'],['Nature','#568779'],['Quotes & lyrics','#cd8186'],['News & current events','#505b75'],['Personal / misc','#659dbd'],['Science / philosophy','#5a595e'],['History','#a8bdae'],['Folklore','#886d79'],['Music & film','#b98a3e'],['Places','#a65f43'],['Words & language','#8d9a4e']];
+const CATS0=[['Art & literature','#cfae9e'],['Nature','#568779'],['Quotes & lyrics','#cd8186'],['News & current events','#505b75'],['Personal / misc','#659dbd'],['Science / philosophy','#5a595e'],['History','#a8bdae'],['Folklore','#886d79'],['Music & film','#b98a3e'],['Places','#a65f43'],['Words & language','#1c2226']];
 const PALETTE=['#b7738f','#5a7fc0','#c79a5b','#7a6aa6','#3f8f94','#6d7f4c'];
 S.cats=load('cats',null)||CATS0.map(([name,color],i)=>({id:'c'+i,name,color}));
 const saveCats=()=>save('cats',S.cats);
@@ -1554,6 +1554,12 @@ if(load('catsv',0)<3){
   const was={c0:['#cba998','#cfae9e'],c1:['#5f8a74','#568779'],c2:['#cf8582','#cd8186'],c3:['#4b5878','#505b75'],c4:['#6fa0bd','#659dbd'],c5:['#5d5f62','#5a595e'],c6:['#a9bba6','#a8bdae'],c7:['#86687c','#886d79'],c11:['#9b4a58','#a3485d']};let hit=false;
   for(const c of S.cats)if(was[c.id]?.[0]===c.color){c.color=was[c.id][1];hit=true}
   if(hit)saveCats();save('catsv',3);
+}
+// Words & language joined the paper index in black, straight after Society & behaviour: same colour and place here
+if(load('catsv',0)<4){
+  const i=S.cats.findIndex(c=>c.id==='c10');
+  if(i>=0){const [c]=S.cats.splice(i,1);if(c.color==='#8d9a4e')c.color='#1c2226';const j=S.cats.findIndex(c=>c.id==='c11');S.cats.splice(j<0?i:j+1,0,c);saveCats()}
+  save('catsv',4);
 }
 const catsOf=e=>S.cats.filter(c=>e.cats?.includes(c.id));
 const dotHTML=c=>c?`<span class="dot2" style="background-color:${esc(c.color)}"></span>`:'<span class="dot2 none"></span>';
